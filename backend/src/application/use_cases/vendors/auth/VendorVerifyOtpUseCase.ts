@@ -3,15 +3,18 @@ import type { IVendorCredentialsRepository } from "../../../../domain/repositori
 import type { IVendorVerifyOtpUseCase } from "../../../interfaces/vendors/IVendorUseCase";
 import type { VendorVerifyOtpInputDTO, VendorVerifyOtpOutputDTO } from "../../../dtos/vendors/vendor.dto";
 import type { IKeyValueRepository } from "../../../../domain/repositories/key_value/IOtpRepository";
-import { ITokenService } from "../../../services/ITokenService";
+import { ITokenPayload, ITokenService } from "../../../integrations/ITokenService";
 import { AppError } from "../../../../utils/errors/AppError";
+import { ISessionStore } from "../../../interfaces/ISessionStore";
 
 export class VendorVerifyOtpUseCase implements IVendorVerifyOtpUseCase {
+    private readonly REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60; // 7 days in seconds.
     constructor(
-        private _vendorRepository: IVendorRepository,
-        private _credentialsRepository: IVendorCredentialsRepository,
-        private _keyValueService: IKeyValueRepository,
-        private _tokenService: ITokenService
+        private readonly _vendorRepository: IVendorRepository,
+        private readonly _credentialsRepository: IVendorCredentialsRepository,
+        private readonly _keyValueService: IKeyValueRepository,
+        private readonly _tokenService: ITokenService,
+        private readonly _sessionStore: ISessionStore,
     ){}
 
     async execute(input: VendorVerifyOtpInputDTO): Promise<VendorVerifyOtpOutputDTO> {
@@ -22,7 +25,7 @@ export class VendorVerifyOtpUseCase implements IVendorVerifyOtpUseCase {
         const cachedData = await this._keyValueService.get(cacheKey);
         if(!cachedData) throw new AppError("Invalid or Expired OTP", 400);
 
-        const pending = await JSON.parse(cachedData);
+        const pending = JSON.parse(cachedData);
         if(pending.otp !== otp) throw new AppError("Invalid or Expired OTP", 400);
 
         const existing = await this._vendorRepository.findByEmail(email);
@@ -65,8 +68,11 @@ export class VendorVerifyOtpUseCase implements IVendorVerifyOtpUseCase {
 
         await this._keyValueService.del(cacheKey);
 
-        const accessToken = this._tokenService.signAccessToken({ accountId: vendor.id, role: "vendor" });
-        const refreshToken = this._tokenService.signRefreshToken({ accountId: vendor.id, role: "vendor" });
+        const payload: ITokenPayload = { accountId: vendor.id, role: "vendor"};
+        const accessToken = this._tokenService.signAccessToken(payload);
+        const refreshToken = this._tokenService.signRefreshToken(payload);
+
+        await this._sessionStore.saveRefreshToken(refreshToken, payload, this.REFRESH_TOKEN_TTL);
 
         return {
             vendor: {
@@ -75,6 +81,7 @@ export class VendorVerifyOtpUseCase implements IVendorVerifyOtpUseCase {
                 ownerName: vendor.ownerName,
                 email: vendor.email,
                 phone: vendor.phone,
+                logoUrl: vendor.logoUrl ?? "",
             },
             accessToken,
             refreshToken,

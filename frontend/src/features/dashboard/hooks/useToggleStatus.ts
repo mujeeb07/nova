@@ -23,7 +23,7 @@ export const useToggleStatus = (entity: StatusEntity) => {
   return useMutation({
     mutationFn: async ({ id, isActive }: ToggleStatusParams) => {
       const response = await apiClient.patch(
-        `/api/v1/super-admin/${path}/${id}/status`,
+        `/api/v1/admin/${path}/${id}/status`,
         { status: isActive }
       );
       return response.data;

@@ -14,6 +14,7 @@ export interface VendorSummaryDTO {
     ownerName: string;
     email: string;
     phone: string;
+    logoUrl: string;
 }
 
 // auth tokens.

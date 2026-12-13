@@ -4,9 +4,7 @@ import { HttpStatus } from "../../utils/httpStatus";
 import { logger } from "../../infrastructure/logger/logger";
 
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
-
     if(err instanceof AppError) {
-
         if(!err.isOperational) {
             logger.error({err, path: req.path}, "Unexpected operational error");
         } else {

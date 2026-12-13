@@ -5,6 +5,12 @@ export function createAuthApi(basePath: string) {
         login: (data: { email: string; password: string }) =>
             apiClient.post(`${basePath}/login`, data).then((res) => res.data),
 
+        logout: (refreshToken?: string) =>
+            apiClient.post(`${basePath}/logout`, refreshToken ? { refreshToken } : {}).then((res) => res.data),
+
+        refreshToken: (refreshToken?: string) => 
+            apiClient.post(`${basePath}/refresh-token`, refreshToken ? { refreshToken } : {}).then((res) => res.data),
+
         googleLogin:(data: { googleAccessToken: string }) => 
             apiClient.post(`${basePath}/google`, data).then((res) => res.data),
 
@@ -22,9 +28,5 @@ export function createAuthApi(basePath: string) {
 
         createNewPassword: (data: { email: string; resetToken: string; newPassword: string; confirmPassword: string }) =>
             apiClient.post(`${basePath}/forgot-password/create`, data).then((res) => res.data),
-
-        // setting password for new admins.
-        setPassword:(data:{ token: string; password: string; confirmPassword: string; }) => 
-            apiClient.post(`${basePath}/admin/set-password`, data).then((res) => res.data),
     };
 }

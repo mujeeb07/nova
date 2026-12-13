@@ -4,9 +4,9 @@ import { ListVendorsUseCase } from "../../../application/use_cases/admin/lists/L
 import { VendorRepository } from "../../../infrastructure/repository/vendors/VendorRepository";
 import { ListUsersUseCase } from "../../../application/use_cases/admin/lists/ListUsersUseCase";
 import { UserRepository } from "../../../infrastructure/repository/users/UserRepository";
-import { authenticateSuperAdmin } from "../../middlewares/guards";
-import rateLimit from "express-rate-limit";
-import { invitationController } from "./adminInvitationRoutes";
+import { auth } from "../../middlewares/guards";
+// import rateLimit from "express-rate-limit";
+// import { invitationController } from "./adminInvitationRoutes";
 import { UpdateUserStatusUseCase } from "../../../application/use_cases/admin/lists/UpdateUserStatusUseCase";
 import { UpdateVendorStatusUseCase } from "../../../application/use_cases/admin/lists/UpdateVendorStatusUseCase";
 
@@ -19,16 +19,15 @@ const controller = new AdminListController(
     new UpdateVendorStatusUseCase(new VendorRepository()),
 );
 
-router.get("/vendors", authenticateSuperAdmin, controller.vendors);
-router.patch("/vendors/:vendorId/status", authenticateSuperAdmin, controller.updateVendorStatus);
+router.get("/vendors", auth(["admin"]), controller.vendors);
+router.patch("/vendors/:vendorId/status", auth(["admin"]), controller.updateVendorStatus);
 
-router.get("/users", authenticateSuperAdmin, controller.users);
-router.patch("/users/:userId/status", authenticateSuperAdmin, controller.updateUserStatus);
+router.get("/users", auth(["admin"]), controller.users);
+router.patch("/users/:userId/status", auth(["admin"]), controller.updateUserStatus);
 
-// /api/v1/super-admin/admins/verify
-const inviteLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
-router.post("/admins/invite", authenticateSuperAdmin, inviteLimiter, invitationController.invite);
-router.get("/admins/verify", authenticateSuperAdmin, invitationController.validate);
-router.post("admins/accept", authenticateSuperAdmin, invitationController.accept);
+// const inviteLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
+// router.post("/admins/invite", auth, inviteLimiter, invitationController.invite);
+// router.get("/admins/verify", auth, invitationController.validate);
+// router.post("admins/accept", auth, invitationController.accept);
 
 export { router as adminManagementRouter }

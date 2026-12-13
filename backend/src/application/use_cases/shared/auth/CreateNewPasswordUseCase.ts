@@ -1,7 +1,7 @@
 import { IKeyValueRepository } from "../../../../domain/repositories/key_value/IOtpRepository";
 import { IPasswordResettable } from "../../../../domain/repositories/shared/IPasswordResettable";
 import { AppError } from "../../../../utils/errors/AppError";
-import { IPasswordService } from "../../../services/IPasswordService";
+import { IPasswordService } from "../../../integrations/IPasswordService";
 
 export class CreateNewPasswordUseCase {
     constructor(

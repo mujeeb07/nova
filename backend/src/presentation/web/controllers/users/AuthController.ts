@@ -10,13 +10,20 @@ import { sendSuccess } from "../../../../utils/apiResponse";
 import { UserGoogleLoginUseCase } from "../../../../application/use_cases/users/auth/UserGoogleLoginUseCase";
 import { AppError } from "../../../../utils/errors/AppError";
 
+const cookieBase = {
+    httpOnly: COOKIE_CONFIG.HTTP_ONLY,
+    secure: COOKIE_CONFIG.SECURE,
+    sameSite: COOKIE_CONFIG.SAME_SITE,
+    path: COOKIE_CONFIG.PATH,
+};
+
 
 export class AuthController {
     constructor(
         private _registerUseCase: IUserRegisterUseCase,
         private _loginUseCase: IUserLoginUseCase,
         private _verifyOtpUseCase: IUserVerifyOtpUseCase,
-        private _googleLoginUseCase: UserGoogleLoginUseCase
+        private _googleLoginUseCase: UserGoogleLoginUseCase,
     ) {}
 
     // REGISTER

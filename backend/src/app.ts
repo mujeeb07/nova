@@ -15,15 +15,10 @@ app.use(cors({
     credentials: true,
 }));
 app.use(express.json());
-// app.use((req, _res, next) => {
-//   console.log(req.method, req.originalUrl);
-//   next();
-// });
 app.use("/api/v1/auth", authRouter);
-app.use("/auth", authRouter);
 app.use("/api/v1/auth/admin", adminRouter);
-app.use("/api/v1/super-admin", adminManagementRouter);
-app.use("/api/v1/auth/super-admin", adminRouter);
+app.use("/api/v1/admin", adminManagementRouter);
+// app.use("/api/v1/auth/super-admin", adminRouter);
 app.use("/api/v1/auth/user", userRouter);
 app.use("/api/v1/auth/vendor", vendorRouter);
 

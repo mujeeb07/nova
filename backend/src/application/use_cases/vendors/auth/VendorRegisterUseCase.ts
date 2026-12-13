@@ -2,7 +2,7 @@ import type { IVendorRepository } from "../../../../domain/repositories/vendors/
 import type { IVendorRegisterUseCase } from "../../../interfaces/vendors/IVendorUseCase";
 import type { VendorRegisterInputDTO, VendorRegisterOutputDTO } from "../../../dtos/vendors/vendor.dto";
 import type { IKeyValueRepository } from "../../../../domain/repositories/key_value/IOtpRepository";
-import { IPasswordService } from "../../../services/IPasswordService";
+import { IPasswordService } from "../../../integrations/IPasswordService";
 import { generateOtp } from "../../../../utils/generateOtp";
 import { OTP_CONFIG } from "../../../../config/otp_config";
 import { queueEmail } from "../../../../infrastructure/queues/emailQueue";
@@ -20,6 +20,9 @@ export class VendorRegisterUseCase implements IVendorRegisterUseCase {
         const { email, ownerName, password, phone, shopName } = input;
         if(!password) throw new AppError("Password is required", 400);
         if(!shopName) throw new AppError("Shop name is required", 400);
+        if(!phone) throw new AppError("Phone is required", 400);
+        if(!ownerName) throw new AppError("Owner name is required", 400);
+        if(!email) throw new AppError("Email is required", 400);
 
         const existing = await this._vendorRepository.findByEmail(email);
 

@@ -1,27 +1,43 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Users, Calendar, Truck, Quote, Bell, ChevronDown } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../../features/auth/components/BrandLogo';
 import { VENDOR_HERO, LANDING_IMG1, LANDING_IMG2, LANDING_IMG3 } from './vendorBanner';
 import { useAuthStore } from '../../store/authStore';
+import { LogoutButton } from '../../features/auth/components/LogoutButton';
+import { ProfileAvatar } from '../../features/common_components/ProfileAvatar';
 
 export const VendorsLandingPage: React.FC = () => {
-  const vendor = useAuthStore((s) => s.session?.name) ?? "there";
-  console.log("vendor data from the store:", vendor)
-  const [formData, setFormData] = useState({
-    fullName: '',
-    shopName: '',
-    email: '',
-  });
+  const navigate = useNavigate();
+  const session = useAuthStore((s) => s.session);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const getOnboardingCta = () => {
+    console.log("vendor store status:",session)
+    switch (session?.verificationStatus) {
+      case "under_review":
+        return {
+          label: "Check Verification Status",
+          action: () => navigate("/vendor/onboarding"),
+        };
+      case "rejected":
+        return {
+          label: "Update & Resubmit Application",
+          action: () => navigate("/vendor/onboarding"),
+        };
+      case "verified":
+        return {
+          label: "Go to Vendor Dashboard",
+          action: () => navigate("/vendor/dashboard"),
+        };
+      default:
+        return {
+          label: "Start Store Setup",
+          action: () => navigate("/vendor/onboarding"),
+        };
+    }
+  }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert(`Thank you, ${formData.fullName}! Your application for ${formData.shopName} has been submitted.`);
-  };
+  const cta = getOnboardingCta();
 
   return (
     <div className="min-h-screen bg-[#F6FAF8] text-[#181D1B] font-['Plus_Jakarta_Sans',sans-serif] antialiased overflow-x-hidden">
@@ -36,15 +52,54 @@ export const VendorsLandingPage: React.FC = () => {
           <a href="#features" className="hover:text-[#00685D] transition-colors">Features</a>
           <a href="#case-studies" className="hover:text-[#00685D] transition-colors">Case Studies</a>
         </nav>
+
         <div className="flex items-center gap-5">
-          <Bell className="w-4 h-4 text-slate-500 mr-0" />
-          <div className="flex items-center gap-2 cursor-pointer">
-            <img
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
-              alt="User Avatar"
-              className="w-7 h-7 rounded-full object-cover border border-[#E6F2FF]"
-            />
-          </div>
+          {session ? (
+            <>
+              <button type="button" className="text-slate-500 hover:text-[#00685D] transition-colors">
+                <Bell className="w-4 h-4" />
+              </button>
+
+              {/* Vendor Profile Dropdown with Theme-Aware LogoutButton */}
+              <div className="relative group">
+                <button type="button" className="flex items-center gap-2 cursor-pointer">
+                  <ProfileAvatar
+                    src={session.profileImage}
+                    name={session.name}
+                    role='vendor'
+                    size='md'
+                  />
+                  <ChevronDown className="w-3 h-3 text-[#3E4946] transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
+                </button>
+
+                <div className="absolute right-0 top-full pt-2 hidden group-hover:block group-focus-within:block z-50">
+                  <div className="w-48 bg-white border border-[#BDC9C5] rounded-xl shadow-lg overflow-hidden">
+                    <div className="px-4 py-3 border-b border-[#BDC9C5]/60">
+                      <p className="text-xs font-bold text-[#181D1B] truncate">
+                        {session.name ?? "Vendor Account"}
+                      </p>
+                      <p className="text-[10px] text-[#3E4946] capitalize">
+                        {session.role.replace("_", " ")}
+                      </p>
+                    </div>
+
+                    <LogoutButton
+                      role="vendor"
+                      showLabel
+                      className="w-full px-4 py-2.5 text-left cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <Link
+              to="/vendor/login"
+              className="bg-[#00685D] hover:bg-[#064e3b] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
+            >
+              Vendor Login
+            </Link>
+          )}
         </div>
       </header>
 
@@ -62,12 +117,22 @@ export const VendorsLandingPage: React.FC = () => {
               Get More Business and Simplify Your Shop. Partner with Nova Local.
             </h1>
             <p className="text-sm sm:text-base text-[#3E4946] leading-relaxed max-w-lg">
-              Reach local customers, busy professionals, and families. Let Nova handle orders and delivery while you focus on service.[cite: 9]
+              Reach local customers, busy professionals, and families. Let Nova handle orders and delivery while you focus on service.
             </p>
-            <div className="pt-2">
-              <button className="bg-[#00685D] hover:bg-[#00554c] text-white font-semibold text-xs px-8 py-3 rounded-lg shadow-xs transition-colors">
-                Start Store Setup
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={cta.action}
+                className="bg-[#00685D] hover:bg-[#00554c] text-white font-semibold text-xs px-8 py-3 rounded-lg shadow-xs transition-colors cursor-pointer"
+              >
+                {cta.label}
               </button>
+
+              {session?.verificationStatus === "under_review" && (
+                <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold px-3 py-1.5 rounded-full">
+                  <span className="w-2 h-2 rounded-full bg-amber-500" /> Application Under Review
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -88,7 +153,7 @@ export const VendorsLandingPage: React.FC = () => {
               <div>
                 <h3 className="text-lg font-semibold text-[#181D1B] mb-2">Reach Local Neighbors</h3>
                 <p className="text-xs text-[#3E4946] leading-relaxed">
-                  Connect directly with busy residents who need reliable laundry service.[cite: 9]
+                  Connect directly with busy residents who need reliable laundry service.
                 </p>
               </div>
             </div>
@@ -101,7 +166,7 @@ export const VendorsLandingPage: React.FC = () => {
               <div>
                 <h3 className="text-lg font-semibold text-[#181D1B] mb-2">Organized Order Scheduling</h3>
                 <p className="text-xs text-[#3E4946] leading-relaxed">
-                  No more messy papers or phone confusion. Get organized scheduled pickups through the platform.[cite: 9]
+                  No more messy papers or phone confusion. Get organized scheduled pickups through the platform.
                 </p>
               </div>
             </div>
@@ -114,7 +179,7 @@ export const VendorsLandingPage: React.FC = () => {
               <div>
                 <h3 className="text-lg font-semibold text-[#181D1B] mb-2">Reliable Delivery Partnerships</h3>
                 <p className="text-xs text-[#3E4946] leading-relaxed">
-                  Focus on quality service. Let our professional delivery partners manage customer collections and drops.[cite: 9]
+                  Focus on quality service. Let our professional delivery partners manage customer collections and drops.
                 </p>
               </div>
             </div>
@@ -130,7 +195,7 @@ export const VendorsLandingPage: React.FC = () => {
               Seamless Collaboration, Maximum Growth
             </h2>
             <p className="text-sm text-[#3E4946]">
-              Achieve Operational Excellence through Integrated Automation and Real-Time Tracking.[cite: 9]
+              Achieve Operational Excellence through Integrated Automation and Real-Time Tracking.
             </p>
           </div>
 

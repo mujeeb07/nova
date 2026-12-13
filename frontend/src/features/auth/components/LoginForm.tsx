@@ -3,6 +3,7 @@ import { Mail, ArrowRight } from "lucide-react";
 import { PasswordField } from "./PasswordField";
 import { useLogin } from "../hooks/useLogin";
 import type { RoleConfig } from "../../../config/roleConfig";
+import { validateRequired, validateEmail } from "../validations/common.rules";
 
 interface LoginFormProps {
     config: RoleConfig;
@@ -12,6 +13,13 @@ interface LoginFormProps {
     registerHref?: string;
     forgotPasswordHref?: string;
 }
+
+type FormState = {
+    email: string;
+    password: string;
+}
+
+type FormErrors = Partial<Record< keyof FormState, string>>;
 
 
 export function LoginForm({ 
@@ -24,35 +32,68 @@ export function LoginForm({
 }: LoginFormProps) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [loginForm, setLoginForm] = useState({
+        email: "",
+        password: "",
+    });
+
+    const [errors, setErrors] = useState<FormErrors>({});
+    const set = (k: keyof FormState) => (v: string) => {
+        setLoginForm((p) => ({...p, [k]: v }));
+        if(errors[k]) {
+            setErrors((p) => ({...p, [k]: "" }));
+        }
+    }
     const { mutate: login, isPending, error } = useLogin(config.apiBasePath);
+
+    const validateLoginForm = (): boolean => {
+        const nextErrors: FormErrors = {
+            email: validateEmail(loginForm.email),
+            password: validateRequired(loginForm.password, "Password")
+        }
+
+        setErrors(nextErrors);
+        return !Object.values(nextErrors).some(Boolean);
+    }
    
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-            login({ email, password },{onSuccess:(data)=>{
-                
-                afterLogin(data)
-            }});
+        if(!validateLoginForm()) return;
+        login({
+            email: loginForm.email, 
+            password: loginForm.password
+        }, {onSuccess:(data) => afterLogin(data) })
     };
 
   
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">   
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">   
             <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
                 <div className="relative">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                         type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        value={loginForm.email}
+                        onChange={(e) => set("email")(e.target.value)}
                         placeholder="you@example.com"
                         className="w-full pl-9 pr-3 py-2 text-md border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all placeholder:text-slate-300"
                     />
                 </div>
+                {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
             </div>
 
-            <PasswordField label="Password" value={password} onChange={setPassword} ringColor={config.theme.ring} />
+            <div>
+                <PasswordField 
+                    label="Password" 
+                    value={loginForm.password} 
+                    onChange={set("password")} 
+                    ringColor={config.theme.ring} 
+                />
+                {errors.password && <p className="text-xs text-red-600 mt-1">{errors.password}</p>}
+            </div>
+
 
             {showForgotPassword && (
                 <div className="text-right">

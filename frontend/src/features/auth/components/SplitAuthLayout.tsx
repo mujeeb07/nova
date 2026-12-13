@@ -13,7 +13,7 @@ export function SplitAuthLayout({ config, quote, caption, bannerImage, formSide=
     const formOnRight = formSide === "right";
 
     return (
-        <div className={`min-h-screen w-full flex flex-col ${formOnRight ? "lg:flex-row-reverse" : "lg:flex-row"}`} style={{ backgroundColor: config.theme.bg }}>
+        <div className={`min-h-screen max-w-full flex flex-col ${formOnRight ? "lg:flex-row-reverse" : "lg:flex-row"}`} style={{ backgroundColor: config.theme.bg }}>
             <div className="lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
                 <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200/80 shadow-sm p-8 sm:p-10">
                     {children}

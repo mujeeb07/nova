@@ -3,7 +3,7 @@ import { PageHeader } from "../../features/dashboard/components/PageHeader";
 import { DataTable, type Column } from "../../features/dashboard/components/DataTable";
 import { ListToolbar } from "../../features/dashboard/components/ListToolbar";
 import { StatusBadge } from "../../features/dashboard/components/StatusBadge";
-import { useAdminList } from "../../features/dashboard/hooks/useAdminList";
+import { useAccountList } from "../../features/dashboard/hooks/useAccountList";
 import { ListStatusControl } from "../../features/dashboard/components/ListStatusControl";
 import { useToggleStatus } from "../../features/dashboard/hooks/useToggleStatus";
 import { ConfirmModal } from "../../features/dashboard/components/ConfirmModal";
@@ -34,7 +34,7 @@ function vendorVerificationBadge(v: VendorRow) {
     }
 }
 
-// venodor account status.
+// vendor account status.
 function vendorStatusBadge(v: VendorRow) {
     return v.status 
         ? <StatusBadge label="Active" tone="green"/>
@@ -63,7 +63,7 @@ export default function VendorsPage() {
     const [order, setOrder] = useState<"asc" | "desc">("asc");
     const [pendingAction, setPendingAction] = useState<{ vendor: VendorRow, nextState: boolean} | null>(null);
 
-    const { data, isLoading, refetch } = useAdminList<VendorRow>("vendors", { page, search, status, sort, order });
+    const { data, isLoading, refetch } = useAccountList<VendorRow>("vendors", { page, search, status, sort, order });
 
     const { mutateAsync: toggleVendorStatus } = useToggleStatus("vendor");
     

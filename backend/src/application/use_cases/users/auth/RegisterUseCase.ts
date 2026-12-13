@@ -2,7 +2,7 @@ import type { IUserRepository } from "../../../../domain/repositories/users/IUse
 import type { IUserRegisterUseCase } from "../../../interfaces/users/IUserUseCase";
 import type { UserRegisterInputDTO } from "../../../dtos/users/user.dto";
 import type { IKeyValueRepository } from "../../../../domain/repositories/key_value/IOtpRepository";
-import { IPasswordService } from "../../../services/IPasswordService";
+import { IPasswordService } from "../../../integrations/IPasswordService";
 import { generateOtp } from "../../../../utils/generateOtp";
 import { OTP_CONFIG } from "../../../../config/otp_config";
 import { queueEmail } from "../../../../infrastructure/queues/emailQueue";

@@ -7,6 +7,7 @@ interface PasswordFieldProps {
     onChange: (value: string) => void;
     ringColor: string;
     hint?: string;
+    onBlur?: () => void;
 }
 
 export function PasswordField({ label, value, onChange, ringColor, hint }: PasswordFieldProps) {
@@ -23,7 +24,6 @@ export function PasswordField({ label, value, onChange, ringColor, hint }: Passw
                     onChange={(e) => onChange(e.target.value)}
                     placeholder="••••••••"
                     minLength={8}
-                    required
                     style={{ "--tw-ring-color": ringColor } as React.CSSProperties}
                     className="w-full pl-9 pr-9 py-2 text-md border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:border-transparent transition-all placeholder:text-slate-300"
                 />

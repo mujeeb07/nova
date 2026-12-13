@@ -1,4 +1,7 @@
-import { IAdmin } from "../../../domain/entities/admins/IAdmin";
+export interface AdminDTO {
+    id: string;
+    email: string;
+}
 
 export interface AdminLoginInputDTO {
     email: string;
@@ -8,14 +11,14 @@ export interface AdminLoginInputDTO {
 export interface AdminLoginOutputDTO {
     accessToken: string;
     refreshToken: string;
-    admin: IAdmin;
+    admin: AdminDTO;
 }
 
 export interface AdminForgotPasswordInputDTO {
     email: string;
 }
 
-export interface AdminInviteInputDTO {
-    email: string;
-    permissions:string[];
+export interface AdminLgoutInputDTO {
+    accessToken?: string;
+    refreshToken?: string;
 }

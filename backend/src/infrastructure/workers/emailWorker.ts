@@ -1,5 +1,5 @@
 import { Worker, Job } from "bullmq";
-import { sendOtpEmail } from "../services/otp_service";
+import { sendOtpEmail } from "../integrations/otp_service";
 import { connection } from "../config/config.queue";
 
 

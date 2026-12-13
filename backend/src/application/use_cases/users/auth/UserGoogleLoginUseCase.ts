@@ -1,13 +1,17 @@
-import { IUserRepository } from "../../../../domain/repositories/users/IUserRepository";
+import type { IUserRepository } from "../../../../domain/repositories/users/IUserRepository";
 import { AppError } from "../../../../utils/errors/AppError";
-import { IGoogleAuthService } from "../../../services/IGoogleAuthService";
-import { ITokenService } from "../../../services/ITokenService";
+import type { IGoogleAuthService } from "../../../integrations/IGoogleAuthService";
+import type { ITokenPayload, ITokenService } from "../../../integrations/ITokenService";
+import type { ISessionStore } from "../../../interfaces/ISessionStore";
 
 export class UserGoogleLoginUseCase {
+    private readonly REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60; // 7 days
+
     constructor(
-        private _userRepository: IUserRepository,
-        private _googleAuth: IGoogleAuthService,
-        private _tokenService: ITokenService
+        private readonly _userRepository: IUserRepository,
+        private readonly _googleAuth: IGoogleAuthService,
+        private readonly _tokenService: ITokenService,
+        private readonly _sessionStore: ISessionStore,
     ) {}
 
     async execute(googleAccessToken: string) {
@@ -37,8 +41,12 @@ export class UserGoogleLoginUseCase {
 
         if (!user.status) throw new AppError("Your account has been blocked", 400);
 
-        const accessToken = this._tokenService.signAccessToken({ accountId: user.id, role: "user" });
-        const refreshToken = this._tokenService.signRefreshToken({ accountId: user.id, role: "user" });
+        const payload: ITokenPayload = { accountId: user.id, role: "user" };
+        const accessToken = this._tokenService.signAccessToken(payload);
+        const refreshToken = this._tokenService.signRefreshToken(payload);
+
+        // Save refresh token to Redis
+        await this._sessionStore.saveRefreshToken(refreshToken, payload, this.REFRESH_TOKEN_TTL);
 
         return {
             user: { id: user.id, name: user.name, email: user.email },

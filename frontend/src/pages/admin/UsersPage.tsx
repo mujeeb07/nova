@@ -3,7 +3,7 @@ import { PageHeader } from "../../features/dashboard/components/PageHeader";
 import { DataTable, type Column } from "../../features/dashboard/components/DataTable";
 import { ListToolbar } from "../../features/dashboard/components/ListToolbar";
 import { StatusBadge } from "../../features/dashboard/components/StatusBadge";
-import { useAdminList } from "../../features/dashboard/hooks/useAdminList";
+import { useAccountList } from "../../features/dashboard/hooks/useAccountList";
 import { ListStatusControl } from "../../features/dashboard/components/ListStatusControl";
 import { useToggleStatus } from "../../features/dashboard/hooks/useToggleStatus";
 import { ConfirmModal } from "../../features/dashboard/components/ConfirmModal";
@@ -41,16 +41,12 @@ export default function UsersPage() {
     const [pendingAction, setPendingAction] = useState<{ user: UserRow; nextState: boolean; } | null>(null);
 
 
-    const { data, isLoading, refetch } = useAdminList<UserRow>("users", { page, search, status, sort, order });
+    const { data, isLoading, refetch } = useAccountList<UserRow>("users", { page, search, status, sort, order });
 
     const { mutateAsync: toggleStatus } = useToggleStatus("user");
 
-    const handleToggleStatus = async (
-        id: string, 
-        nextState: boolean 
-    ): Promise <void> => {
+    const handleToggleStatus = async ( id: string, nextState: boolean ): Promise <void> => {
         setLoadingMap((prev) => ({ ...prev, [id]: true }));
-
         try {
             await toggleStatus({id, isActive: nextState});
             await refetch(); 

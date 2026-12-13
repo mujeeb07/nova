@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { useAuthStore } from "../../store/authStore";
 import React, { useState } from "react";
 import {
   MapPin,
@@ -15,8 +17,10 @@ import {
   Share2,
   ShieldCheck,
 } from "lucide-react";
+import { UserMenu } from "./UserMenu";
 
 export const UserHomePage: React.FC = () => {
+  const session = useAuthStore((s) => s.session);
   const [selectedLocation] = useState("Ernakulam, Kerala");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -106,14 +110,17 @@ export const UserHomePage: React.FC = () => {
           >
             Home
           </a>
-          <div className="flex items-center gap-2 cursor-pointer">
-            <img
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
-              alt="User Avatar"
-              className="w-7 h-7 rounded-full object-cover border border-[#E6F2FF]"
-            />
-            <ChevronDown className="w-3 h-3 text-[#414754]" />
-          </div>
+
+          {session ? (
+            <UserMenu />
+          ) : (
+            <Link
+              to="/user/login"
+              className="bg-[#007BFF] hover:bg-blue-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
+            >
+              Login
+            </Link>
+          )}
         </div>
       </header>
 

@@ -1,4 +1,4 @@
-import { AccountRole } from "../../application/services/ITokenService";
+import { AccountRole } from "../../application/integrations/ITokenService";
 
 declare global {
     namespace Express {

@@ -1,21 +1,12 @@
-import { AdminForgotPasswordInputDTO, AdminInviteInputDTO, AdminLoginInputDTO, AdminLoginOutputDTO } from "../../dtos/admin/admin.dto";
+import { 
+    AdminForgotPasswordInputDTO, 
+    AdminLgoutInputDTO, 
+    AdminLoginInputDTO, 
+    AdminLoginOutputDTO 
+} from "../../dtos/admin/admin.dto";
+import { IUseCase } from "../IUseCase";
 
-// login.
-export interface IAdminLoginUseCase {
-    execute(input: AdminLoginInputDTO): Promise<AdminLoginOutputDTO>
-}
+export type IAdminLoginUseCase = IUseCase<AdminLoginInputDTO, AdminLoginOutputDTO>
+export type IAdminLogoutUseCase = IUseCase<AdminLgoutInputDTO, boolean>
+export type IAdminForgotPasswordUseCase = IUseCase<AdminForgotPasswordInputDTO, void>
 
-// logout.
-export interface IAdminLogoutUseCase {
-    execute(input: {accessToek: string, refreshToken: string}): Promise<boolean>
-}
-
-// forgot_password.
-export interface IAdminForgotPasswordUseCase {
-    execute(input: AdminForgotPasswordInputDTO): Promise<void>
-}
-
-// invite new admin.
-export interface IAdminInviteUseCase {
-    execute(input: AdminInviteInputDTO): Promise<void>
-}

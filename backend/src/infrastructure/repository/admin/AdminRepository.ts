@@ -1,9 +1,8 @@
 import { BaseRepository } from "../shared/BaseRepository";
 import { IAdminRepository } from "../../../domain/repositories/admin/IAdminRepository";
-
 import { IAdminDocument, AdminModel } from "./model/adminModel";
 import { AppError } from "../../../utils/errors/AppError";
-import { AdminProps, ROLE } from "../../../domain/entities/admins/Admin";
+import { AdminProps } from "../../../domain/entities/admin/Admin";
 
 export class AdminRepository 
     extends BaseRepository< AdminProps, IAdminDocument> 
@@ -15,8 +14,7 @@ export class AdminRepository
             name: raw.name,
             email: raw.email,
             passwordHash: raw.passwordHash,
-            role: (raw.role?.toLowerCase() ?? ROLE.SUPER_ADMIN) as ROLE,
-            permissions: raw.permissions,
+            role: raw.role?.toLowerCase(),
             status: raw.status,
             lastLoginAt: raw.lastLoginAt,
             createdAt: raw.createdAt,
@@ -27,11 +25,6 @@ export class AdminRepository
     async findByEmail(email: string): Promise<AdminProps | null> {
         const doc = await this.model.findOne({ email: email.toLowerCase().trim() }).select('+passwordHash').lean();
         return doc ? this.mapper(doc) : null;
-    }
-
-    async findAllbyRole(role: ROLE): Promise<AdminProps[]> {
-        const docs = await this.model.find({ role });
-        return docs.map((d) => this.mapper(d));
     }
 
     async updateStatus(id: string, status: boolean): Promise<AdminProps | null> {

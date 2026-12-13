@@ -7,7 +7,6 @@ import { parseListQuery } from "../../../../utils/listFilter";
 import { UpdateUserStatusUseCase } from "../../../../application/use_cases/admin/lists/UpdateUserStatusUseCase";
 import { UpdateStatusDTO } from "../../../../application/dtos/admin/list.dto";
 import { UpdateVendorStatusUseCase } from "../../../../application/use_cases/admin/lists/UpdateVendorStatusUseCase";
-import { ReviewModel } from "../../../../infrastructure/repository/review/model/reviewModel";
 
 export class AdminListController {
     constructor(
@@ -24,7 +23,6 @@ export class AdminListController {
         sendSuccess(res, await this._listUsers.execute(parseListQuery(req.query)), "OK" ));
 
     updateUserStatus = asyncHandlor(async (req: Request, res: Response) => {
-        // console.log("Request:::::::::::::::::::::",req.params.userId, req.body.status)
         const dto: UpdateStatusDTO = {
             userId: req.params.userId as string,
             status: req.body.status
@@ -37,7 +35,6 @@ export class AdminListController {
             userId: req.params.vendorId as string,
             status: req.body.status
         }
-        // console.log(`Update vendor DTO: ${dto}`)
         sendSuccess(res, await this._updateVendorStatus.execute(dto), "OK")
     });
 }

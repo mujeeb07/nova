@@ -2,19 +2,11 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Search, Bell, LogOut } from "lucide-react";
 import type { DashboardConfig } from "../../../config/dashboardConfig";
 import { useAuthStore } from "../../../store/authStore";
-import apiClient from "../../../lib/apiClient";
+import { LogoutButton } from "../../auth/components/LogoutButton";
 
 export function DashboardLayout({ config }: { config: DashboardConfig }) {
-    const navigate = useNavigate();
     const session = useAuthStore((s) => s.session);
-    const clearSession = useAuthStore((s) => s.clearSession);
     const { primary } = config.theme;
-
-    const logout = async () => {
-        try { await apiClient.post("/api/v1/auth/logout"); } catch { /* clear locally anyway */ }
-        clearSession();
-        navigate(config.logoutRedirect, { replace: true });
-    };
 
     return (
         <div className="min-h-screen flex text-slate-800" style={{ backgroundColor: config.theme.bg }}>
@@ -44,11 +36,11 @@ export function DashboardLayout({ config }: { config: DashboardConfig }) {
                 <div className="p-4 border-t border-slate-100 flex items-center justify-between">
                     <div>
                         <p className="text-xs font-bold">{session?.name ?? "Account"}</p>
-                        <p className="text-[10px] text-slate-400 capitalize">{session?.role?.replace("_", " ")}</p>
+                        <p className="text-[10px] text-slate-400 capitalize">
+                            {session?.role?.replace("_", " ")}
+                        </p>
                     </div>
-                    <button onClick={logout} title="Log out" className="text-slate-400 hover:text-slate-700">
-                        <LogOut className="w-4 h-4" />
-                    </button>
+                    <LogoutButton />
                 </div>
             </aside>
 

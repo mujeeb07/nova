@@ -8,8 +8,8 @@ export class ListUsersUseCase {
     async execute(q: ListQueryDTO): Promise<PagedResultDTO<UserRowDTO>> {
         const filter: Record<string, any> = {};
 
-        if (q.status){ 
-            filter.status = q.status === "true";
+        if (q.verificationStatus){ 
+            filter.status = q.verificationStatus === "true";
         }
 
         if (q.search) { 

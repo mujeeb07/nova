@@ -3,6 +3,8 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios';
+import { useAuthStore } from '../store/authStore';
+import { roleConfigs } from '../config/roleConfig';
 
 interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
@@ -38,8 +40,11 @@ let refreshPromise: Promise<void> | null = null;
 
 const refreshSession = (): Promise<void> => {
   if (!refreshPromise) {
+    const role = useAuthStore.getState().session?.role ?? "user";
+    const refreshUrl = `${roleConfigs[role].apiBasePath}/refresh-token`;
+
     refreshPromise = refreshClient
-      .post('/api/v1/auth/refresh')
+      .post(refreshUrl)
       .then(() => undefined)
       .finally(() => {
         refreshPromise = null;
@@ -59,13 +64,13 @@ const normalizeError = (error: AxiosError<any>): ApiError => ({
     error.message,
 });
 
+console.log("axios intercepture response:", apiClient.interceptors.response);
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response.data,
   async (error: AxiosError) => {
     const originalRequest = error.config as CustomAxiosRequestConfig | undefined;
     const status = error.response?.status;
     const isAuthEndpoint = AUTH_PATHS.some((p) => originalRequest?.url?.includes(p));
-
     if (!originalRequest || status !== 401 || originalRequest._retry || isAuthEndpoint) {
       return Promise.reject(normalizeError(error));
     }
@@ -77,7 +82,6 @@ apiClient.interceptors.response.use(
       return apiClient(originalRequest);
     } catch (refreshError) {
       const refreshStatus = (refreshError as AxiosError).response?.status;
-
       if (refreshStatus === 401 || refreshStatus === 403) {
         onAuthFailure();
       }

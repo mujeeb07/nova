@@ -1,4 +1,4 @@
-export type Role = "user" | "vendor" | "admin" | "delivery_partner" | "super_admin";
+export type Role = "user" | "vendor" | "admin" | "delivery_partner";
 
 export type AuthLayoutType = "centered" | "split" | "wizard";
 
@@ -37,6 +37,7 @@ export interface RoleConfig {
     registerFields: RegisterFieldDef[];
     afterLoginRedirect: string;
     afterRegisterRedirect: string;
+    afterLogoutRedirect: string;
 }
 
 
@@ -52,8 +53,9 @@ export const roleConfigs: Record<Role, RoleConfig> = {
             { key: "name", label: "Full Name", type: "text", placeholder: "John Doe" },
             { key: "phone", label: "Phone Number", type: "tel" },
         ],
-        afterLoginRedirect: "/home",
-        afterRegisterRedirect: "/verify-otp",
+        afterLoginRedirect: "/user/home",
+        afterRegisterRedirect: "/user/verify-otp",
+        afterLogoutRedirect: "/user/login"
     },
 
     vendor: {
@@ -69,18 +71,20 @@ export const roleConfigs: Record<Role, RoleConfig> = {
         ],
         afterLoginRedirect: "/vendor/home",
         afterRegisterRedirect: "/vendor/verify-otp",
+        afterLogoutRedirect: "/vendor/login"
     },
 
-    super_admin: {
-        role: "super_admin",
-        apiBasePath: "/api/v1/auth/super-admin",
-        brandName: "nova super admin portal",
-        theme: { primary: "#524be3", primaryHover: "#433bc8", ring: "#6366f1", bg: "#f3f5fc" },
-        layout: "centered",
-        registerFields: [],
-        afterLoginRedirect: "/super-admin/overview",
-        afterRegisterRedirect: "",
-    },
+    // super_admin: {
+    //     role: "super_admin",
+    //     apiBasePath: "/api/v1/auth/super-admin",
+    //     brandName: "nova super admin portal",
+    //     theme: { primary: "#524be3", primaryHover: "#433bc8", ring: "#6366f1", bg: "#f3f5fc" },
+    //     layout: "centered",
+    //     registerFields: [],
+    //     afterLoginRedirect: "/super-admin/overview",
+    //     afterRegisterRedirect: "",
+    //     afterLogoutRedirect: "/super-admin/login"
+    // },
 
     admin: {
         role: "admin",
@@ -89,8 +93,9 @@ export const roleConfigs: Record<Role, RoleConfig> = {
         theme: { primary: "#524be3", primaryHover: "#433bc8", ring: "#6366f1", bg: "#f3f5fc" },
         layout: "centered",
         registerFields: [],
-        afterLoginRedirect: "/admin/dashboard",
+        afterLoginRedirect: "/admin/overview",
         afterRegisterRedirect: "",
+        afterLogoutRedirect: "/admin/login"
     },
 
     delivery_partner: {
@@ -107,5 +112,6 @@ export const roleConfigs: Record<Role, RoleConfig> = {
         ],
         afterLoginRedirect: "/delivery/dashboard",
         afterRegisterRedirect: "/delivery/verify-otp",
+        afterLogoutRedirect: "/delivery/login"
     },
 };

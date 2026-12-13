@@ -44,6 +44,11 @@ export interface UserLoginOutputDTO {
     refreshToken: string;
 }
 
+export interface UserLogoutInputDTO {
+    accessToken?: string;
+    refreshToken?: string;
+}
+
 // forgot password input.
 export interface UserForgotPasswordInpnutDTO {
     email: string;

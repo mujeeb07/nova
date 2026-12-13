@@ -19,7 +19,7 @@ export class AuthController {
     // login.
     login = asyncHandlor(async (req: Request, res: Response) => {
         const { email, password } = req.body;
-        if(!email || !password) throw new AppError("All fields are required", 400);
+        if(!email || !password) throw new AppError("Both email and password are required", 400);
 
         const result = await this._loginUseCase.execute({ email, password });
         res.cookie("accessToken", result.accessToken, {
