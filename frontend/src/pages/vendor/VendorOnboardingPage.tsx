@@ -139,8 +139,8 @@ export const VendorOnboardingPage: React.FC = () => {
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(formData));
       sessionStorage.setItem(`${draftKey}_step`, String(step));
-    } catch {
-      // Ignore storage quota errors
+    } catch(err) {
+      console.log(err)
     }
   }, [formData, step, draftKey]);
 
@@ -152,8 +152,8 @@ export const VendorOnboardingPage: React.FC = () => {
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(formData));
       sessionStorage.setItem(`${draftKey}_step`, String(step));
-    } catch {
-      // Ignore storage errors
+    } catch(err) {
+      console.log(err)
     }
     navigate("/vendor/home");
   };
@@ -162,7 +162,6 @@ export const VendorOnboardingPage: React.FC = () => {
     setSubmitError(null);
     try {
       await submitOnboarding(formData);
-      // Clear draft once submitted
       sessionStorage.removeItem(draftKey);
       sessionStorage.removeItem(`${draftKey}_step`);
     } catch (err: any) {
@@ -178,8 +177,8 @@ export const VendorOnboardingPage: React.FC = () => {
       const res: any = await vendorOnboardingApi.getVendorProfile();
       const data = res?.data ?? res;
       setSession(data, "vendor");
-    } catch {
-      // Ignore transient errors
+    } catch(err) {
+      console.log(err)
     } finally {
       setIsRefreshingStatus(false);
     }

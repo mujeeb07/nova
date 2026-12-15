@@ -7,7 +7,7 @@ interface AuthCardTheme {
 
 interface AuthCardProps {
     theme: AuthCardTheme;
-    brandName: string;
+    brandName?: string;
     tagline?: string;
     logoSrc?: string;
     children: React.ReactNode;

@@ -6,17 +6,25 @@ export type RegisterFieldKey =
     | "name"
     | "firstName"
     | "lastName"
+    | "dob"
     | "phone"
     | "businessName"
-    | "contactPerson"
-    | "operationalZone";
+    | "contactPerson";
 
 export interface RegisterFieldDef {
     key: RegisterFieldKey;
     label: string;
-    type: "text" | "tel" | "email";
+    type: "text" | "tel" | "email" | "date";
     placeholder?: string;
+    max?: string;
 }
+
+const getEighteenYearsAgoDate = (): string => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 18);
+    return d.toISOString().split("T")[0];
+};
+
 
 export interface RoleTheme {
     primary: string;       
@@ -74,18 +82,6 @@ export const roleConfigs: Record<Role, RoleConfig> = {
         afterLogoutRedirect: "/vendor/login"
     },
 
-    // super_admin: {
-    //     role: "super_admin",
-    //     apiBasePath: "/api/v1/auth/super-admin",
-    //     brandName: "nova super admin portal",
-    //     theme: { primary: "#524be3", primaryHover: "#433bc8", ring: "#6366f1", bg: "#f3f5fc" },
-    //     layout: "centered",
-    //     registerFields: [],
-    //     afterLoginRedirect: "/super-admin/overview",
-    //     afterRegisterRedirect: "",
-    //     afterLogoutRedirect: "/super-admin/login"
-    // },
-
     admin: {
         role: "admin",
         apiBasePath: "/api/v1/auth/admin",
@@ -102,15 +98,16 @@ export const roleConfigs: Record<Role, RoleConfig> = {
         role: "delivery_partner",
         apiBasePath: "/api/v1/auth/delivery-partner",
         brandName: "nova delivery",
+        tagline: "Deliver freshness, earn on your schedule.",
         theme: { primary: "#2563eb", primaryHover: "#1d4ed8", ring: "#3b82f6", bg: "#f8fafc" },
-        layout: "wizard",
+        layout: "split",
         registerFields: [
-            { key: "firstName", label: "First Name", type: "text" },
-            { key: "lastName", label: "Last Name", type: "text" },
-            { key: "phone", label: "Phone Number", type: "tel" },
-            { key: "operationalZone", label: "City / Operational Zone", type: "text" },
+            { key: "firstName", label: "First Name", type: "text", placeholder: "Rahul" },
+            { key: "lastName", label: "Last Name", type: "text", placeholder: "Nair" },
+            { key: "dob", label: "Date of Birth (18+ required)", type: "date", max: getEighteenYearsAgoDate() },
+            { key: "phone", label: "Phone Number", type: "tel", placeholder: "9876543210" },
         ],
-        afterLoginRedirect: "/delivery/dashboard",
+        afterLoginRedirect: "/delivery/home",
         afterRegisterRedirect: "/delivery/verify-otp",
         afterLogoutRedirect: "/delivery/login"
     },

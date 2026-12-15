@@ -32,6 +32,10 @@ import VendorOnboardingPage from './pages/vendor/VendorOnboardingPage';
 
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminOverviewPage } from './pages/admin/OverviewPage';
+import { DeliveryLoginPage } from './pages/delivery/DeliveryLoginPage';
+import { DeliveryRegisterPage } from './pages/delivery/DeliveryRegisterPage';
+import { DeliveryVerifyOtpPage } from './pages/delivery/DeliveryVerifyOtpPage';
+import DeliveryLandingPage from './pages/delivery/DeliveryLandingPage';
 
 function App() {
   useSessionBootstrap();
@@ -85,20 +89,24 @@ function App() {
             .map((n) => <Route key={n.path} path={n.path} element={<PlaceholderPage />} />)}
             <Route path="/admin/vendors" element={<VendorsPage/>}/>
             <Route path="/admin/users" element={<UsersPage/>}/>
-            {/* <Route path="/admin/admins" element={<AdminsPage/>}/> */}
         </Route>
       </Route>
 
-      {/* -----ADMIN----- */}
-      {/* <Route path="/admin/set-password" element={<AdminSetPasswordPage />} />
-      <Route path="/admin/login" element={<AdminLoginPage />} />
-      <Route path="/admin/forgot-password" element={<ForgotPasswordPage config={roleConfigs.admin} routeBase="/admin/forgot-password" /> }/>
-      <Route element={<ProtectedRoute role="admin" loginPath="/admin/login" />}>
-        <Route element={<DashboardLayout config={dashboardConfigs.admin} />}>
-            <Route path="/admin/dashboard" element={<PlaceholderPage/>}/>
-            <Route path="/admin/overview" element={<PlaceholderPage/>}/>
-        </Route>
-      </Route> */}
+      {/* ---------DELIVERY PARTNER--------- */}
+      <Route path="/delivery/login" element={<DeliveryLoginPage />} />
+      <Route path="/delivery/register" element={<DeliveryRegisterPage />} />
+      <Route path="/delivery/verify-otp" element={<DeliveryVerifyOtpPage />} />
+      <Route path="/delivery/forgot-password" element={<ForgotPasswordPage config={roleConfigs.delivery_partner} routeBase="/delivery/forgot-password" />} />
+      <Route path="/delivery/forgot-password/verify" element={<ForgotPasswordVerifyPage config={roleConfigs.delivery_partner} routeBase="/delivery/forgot-password" />} />
+      <Route path="/delivery/forgot-password/create" element={<ForgotPasswordCreatePage config={roleConfigs.delivery_partner} routeBase="/delivery/forgot-password" loginPath="/delivery/login" />} />
+
+      {/* PROTECTED ROUTES - DELIVERY PARTNER */}
+      <Route element={<ProtectedRoute role="delivery_partner" loginPath="/delivery/login" />}>
+        <Route path="/delivery/home" element={<DeliveryLandingPage />} />
+        {/* <Route path="/delivery/onboarding" element={<DeliveryOnboardingPage />} /> */}
+        <Route path="/delivery/dashboard" element={<PlaceholderPage />} />
+      </Route>
+
     </Routes>
   )
 }

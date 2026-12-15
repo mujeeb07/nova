@@ -11,6 +11,7 @@ import { auth } from "../middlewares/guards";
 import { UserRepository } from "../../infrastructure/repository/users/UserRepository";
 import { AdminRepository } from "../../infrastructure/repository/admin/AdminRepository";
 import { VendorRepository } from "../../infrastructure/repository/vendors/VendorRepository";
+import { DeliveryPartnerRepository } from "../../infrastructure/repository/deliveryPartner/DeliveryPartnerRepository";
 
 const authRouter = Router();
 
@@ -22,6 +23,7 @@ const logoutUseCase = new LogoutUseCase(sessionStore);
 const userRepository = new UserRepository();
 const adminRepository = new AdminRepository();
 const vendorRepository = new VendorRepository();
+const deliveryPartnerRepository = new DeliveryPartnerRepository();
 
 authRouter.get("/me", auth(), asyncHandlor(async (req: Request, res: Response) => {
     const accountId = req.accountId!;
@@ -66,6 +68,33 @@ authRouter.get("/me", auth(), asyncHandlor(async (req: Request, res: Response) =
                 name: admin.name,
                 email: admin.email,
                 role: resolvedRole,
+            },
+        }, "OK");
+        return;
+    }
+
+    if (role === "delivery_partner") {
+        const partner = await deliveryPartnerRepository.findById(accountId);
+        if (!partner) {
+            sendSuccess(res, { accountId, role: "delivery_partner" }, "OK");
+            return;
+        }
+        sendSuccess(res, {
+            accountId: partner.id,
+            role: "delivery_partner",
+            deliveryPartner: {
+                id: partner.id,
+                applicationId: partner.applicationId,
+                firstName: partner.firstName,
+                lastName: partner.lastName,
+                name: `${partner.firstName} ${partner.lastName}`.trim(),
+                email: partner.email,
+                phone: partner.phone,
+                profileImage: partner.profileImage ?? "",
+                verificationStatus: partner.verificationStatus,
+                verification: partner.verification,
+                vehicle: partner.vehicle ?? null,
+                submittedAt: partner.verification?.submittedAt ?? partner.updatedAt,
             },
         }, "OK");
         return;
