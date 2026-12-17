@@ -1,0 +1,9 @@
+export { SetupLayout } from "./SetupLayout";
+export { Step1BusinessProfile } from "./Step1BusinessProfile";
+export { Step2LocationSetup } from "./Step2LocationSetup";
+export { Step3ServicesSetup } from "./Step3ServicesSetup";
+export { Step4CapacitySetup } from "./Step4CapacitySetup";
+export { Step5OperatingHours } from "./Step5OperatingHours";
+export { Step6PayoutDetails } from "./Step6PayoutDetails";
+export { Step7ReviewSubmit } from "./Step7ReviewSubmit";
+export { VerificationStatusPage } from "./VerificationStatusPage";
