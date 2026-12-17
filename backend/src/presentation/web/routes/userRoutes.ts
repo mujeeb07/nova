@@ -19,6 +19,8 @@ import { TokenService } from "../../../infrastructure/integrations/TokenService"
 import { RedisSessionStore } from "../../../infrastructure/integrations/RedisSessionStore";
 import { auth } from "../../middlewares/guards";
 import { sendSuccess } from "../../../utils/apiResponse";
+import { ResendRegisterOtpUseCase } from "../../../application/use_cases/shared/auth/ResendRegisterOtpUseCase";
+import { asyncHandlor } from "../../../utils/errors/asyncHandlor";
 
 const userRouter = Router();
 
@@ -33,6 +35,7 @@ const userRegisterUseCase = new UserRegisterUseCase(userRepository, passwordServ
 const userLoginUseCase = new LoginUserUseCase(userRepository, passwordService, tokenService, sessionStore);
 const userVerifyOTPUseCase = new UserVerifyOtpUseCase(userRepository, keyValueRepository);
 const userGoogleLoginUseCase = new UserGoogleLoginUseCase(userRepository, googleAuthService, tokenService, sessionStore);
+const userResendRegisterOtpUseCase = new ResendRegisterOtpUseCase(keyValueRepository, "otp:register:user");
 
 const userController = new AuthController(
     userRegisterUseCase, 
@@ -57,6 +60,11 @@ userRouter.post("/google", userController.googleLogin);
 userRouter.post("/forgot-password", userForgotPasswordController.sendOtp);
 userRouter.post("/forgot-password/verify", userForgotPasswordController.verifyOtp);
 userRouter.post("/forgot-password/create", userForgotPasswordController.createPassword);
+
+userRouter.post("/resend-otp", asyncHandlor(async (req: Request, res: Response) => {
+        const result = await userResendRegisterOtpUseCase.execute(req.body.email);
+        sendSuccess(res, result, "OTP resent successfully");
+}))
 
 userRouter.get("/me", auth(["user"]), async (req: Request, res: Response) => {
     const user = await userRepository.findById(req.accountId!);

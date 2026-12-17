@@ -26,6 +26,7 @@ import { ServiceRepository } from "../../../infrastructure/repository/services/S
 import { S3StorageService } from "../../../infrastructure/integrations/S3StorageService";
 import { asyncHandlor } from "../../../utils/errors/asyncHandlor";
 import { AppError } from "../../../utils/errors/AppError";
+import { ResendRegisterOtpUseCase } from "../../../application/use_cases/shared/auth/ResendRegisterOtpUseCase";
 
 const vendorRouter = Router();
 
@@ -84,6 +85,9 @@ const completeOnboardingUseCase = new VendorCompleteOnboardingUseCase(
     DEFAULT_COMMISSION_RATE
 );
 
+// resend register otp.
+const vendorResendRegisterOtpUseCase = new ResendRegisterOtpUseCase(keyValueService, "otp:register:vendor")
+
 // controllers.
 const authController = new AuthController(loginUseCase, registerUseCase, verifyOtpUseCase);
 const vendorOnboardingController = new VendorOnboardingController(completeOnboardingUseCase);
@@ -96,6 +100,11 @@ vendorRouter.post("/login", authController.login);
 vendorRouter.post("/forgot-password", vendorForgotPasswordController.sendOtp);
 vendorRouter.post("/forgot-password/verify", vendorForgotPasswordController.verifyOtp);
 vendorRouter.post("/forgot-password/create", vendorForgotPasswordController.createPassword);
+
+vendorRouter.post("/resend-otp", asyncHandlor(async (req:Request, res: Response) => {
+    const result = await vendorResendRegisterOtpUseCase.execute(req.body.email);
+    sendSuccess(res, result, "OTP resend successfully")
+}))
 
 // onboarding route (protected).
 vendorRouter.post("/onboarding", auth(["vendor"]), vendorOnboardingController.complete);

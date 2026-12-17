@@ -1,7 +1,6 @@
 import { IUseCase } from "../IUseCase";
 import {
     VendorRegisterInputDTO,
-    VendorRegisterOutputDTO,
     VendorVerifyOtpInputDTO,
     VendorVerifyOtpOutputDTO,
     VendorResendOtpInputDTO,
@@ -14,9 +13,10 @@ import {
     VendorGetProfileInputDTO,
     VendorGetProfileOutputDTO,
 } from "../../dtos/vendors/vendor.dto";
+import { OtpCooldownResult } from "../../use_cases/shared/auth/ForgotPasswordUseCase";
 
 // auth
-export type IVendorRegisterUseCase       = IUseCase<VendorRegisterInputDTO, VendorRegisterOutputDTO>;
+export type IVendorRegisterUseCase       = IUseCase<VendorRegisterInputDTO, OtpCooldownResult>;
 export type IVendorVerifyOtpUseCase      = IUseCase<VendorVerifyOtpInputDTO, VendorVerifyOtpOutputDTO>;
 export type IVendorResendOtpUseCase      = IUseCase<VendorResendOtpInputDTO, void>;
 export type IVendorLoginUseCase          = IUseCase<VendorLoginInputDTO, VendorLoginOutputDTO>;

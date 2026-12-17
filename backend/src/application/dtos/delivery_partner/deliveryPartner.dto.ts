@@ -50,3 +50,23 @@ export interface CompleteDeliveryPartnerOnboardingInputDTO {
     documents: IPartnerDocuments;
     bankDetails: IPartnerBankDetails;
 }
+
+export interface DeliveryPartnerLogoutInput {
+    accessToken?: string;
+    refreshToken?: string;
+}
+
+export interface DeliveryPartnerForgotPasswordInput {
+    email: string;
+}
+
+export interface DeliveryPartnerResetPasswordInputDTO { 
+    email: string;
+    otp: string;
+    oldPassword: string;
+    newPassword: string;
+}
+
+export interface DeliveryPartnerResendOtpInput {
+    email: string;
+}

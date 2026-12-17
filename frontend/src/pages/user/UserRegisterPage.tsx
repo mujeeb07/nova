@@ -104,7 +104,7 @@ export function UserRegisterPage() {
 
                 <p className="text-center text-xs text-slate-400">
                     Already have an account?{" "}
-                    <a href="/login" style={{ color: config.theme.primary }} className="font-medium hover:underline">Sign In</a>
+                    <a href="/user/login" style={{ color: config.theme.primary }} className="font-medium hover:underline">Sign In</a>
                 </p>
             </form>
         </AuthCard>

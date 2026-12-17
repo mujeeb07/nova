@@ -28,5 +28,10 @@ export function createAuthApi(basePath: string) {
 
         createNewPassword: (data: { email: string; resetToken: string; newPassword: string; confirmPassword: string }) =>
             apiClient.post(`${basePath}/forgot-password/create`, data).then((res) => res.data),
+        resendOtp: (data: { email: string }) =>
+            apiClient.post(`${basePath}/resend-otp`, data).then((res) => res.data ?? res),
+
+        resendForgotOtp: (data: { email: string }) =>
+            apiClient.post(`${basePath}/forgot-password/resend`, data).then((res) => res.data ?? res),
     };
 }

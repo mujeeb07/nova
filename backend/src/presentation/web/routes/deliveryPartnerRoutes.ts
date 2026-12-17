@@ -10,8 +10,9 @@ import { sendOtpEmail } from "../../../infrastructure/integrations/otp_service";
 import { DeliveryPartnerRegisterUseCase } from "../../../application/use_cases/deliveryPartner/auth/DeliveryPartnerRegisterUseCase";
 import { DeliveryPartnerVerifyOtpUseCase } from "../../../application/use_cases/deliveryPartner/auth/DeliveryPartnerVerifyOtpUseCase";
 import { DeliveryPartnerLoginUseCase } from "../../../application/use_cases/deliveryPartner/auth/DeliveryPartnerLoginUseCase";
-import { CompleteDeliveryPartnerOnboardingUseCase } from "../../../application/use_cases/deliveryPartner/CompleteDeliveryPartnerOnboardingUseCase";
-import { DeliveryPartnerAuthController } from "../controllers/deliveryPartner/DeliveryPartnerAuthController";
+import { ResendRegisterOtpUseCase } from "../../../application/use_cases/shared/auth/ResendRegisterOtpUseCase";
+// import { CompleteDeliveryPartnerOnboardingUseCase } from "../../../application/use_cases/deliveryPartner/CompleteDeliveryPartnerOnboardingUseCase";
+import { DeliveryPartnerAuthController } from "../controllers/deliveryPartner/AuthController";
 import { auth } from "../../middlewares/guards";
 import { asyncHandlor } from "../../../utils/errors/asyncHandlor";
 import { sendSuccess } from "../../../utils/apiResponse";
@@ -27,17 +28,37 @@ const keyValueRepo = new KeyValueRepository();
 const sessionStore = new RedisSessionStore();
 const storageService = new S3StorageService();
 
-const controller = new DeliveryPartnerAuthController(
-    new DeliveryPartnerRegisterUseCase(partnerRepo, passwordService, keyValueRepo, sendOtpEmail),
-    new DeliveryPartnerVerifyOtpUseCase(partnerRepo, credentialsRepo, keyValueRepo, tokenService, sessionStore),
-    new DeliveryPartnerLoginUseCase(partnerRepo, credentialsRepo, passwordService, tokenService, sessionStore),
-    new CompleteDeliveryPartnerOnboardingUseCase(partnerRepo)
+
+
+const registerUseCase = new DeliveryPartnerRegisterUseCase(
+    partnerRepo,
+    passwordService,
+    keyValueRepo
 );
 
-deliveryPartnerRouter.post("/register", controller.register);
-deliveryPartnerRouter.post("/verify-otp", controller.verifyOtp);
-deliveryPartnerRouter.post("/login", controller.login);
-deliveryPartnerRouter.post("/onboarding", auth(["delivery_partner"]), controller.completeOnboarding);
+const verifyOtpUseCase = new DeliveryPartnerVerifyOtpUseCase(
+    partnerRepo,
+    credentialsRepo,
+    keyValueRepo,
+    tokenService,
+    sessionStore
+);
+
+const loginUseCase = new DeliveryPartnerLoginUseCase(
+    partnerRepo, 
+    credentialsRepo, 
+    passwordService, 
+    tokenService, 
+    sessionStore
+);
+
+
+const authcontroller = new DeliveryPartnerAuthController(registerUseCase, verifyOtpUseCase ,loginUseCase);
+
+deliveryPartnerRouter.post("/register", authcontroller.register);
+deliveryPartnerRouter.post("/verify-otp", authcontroller.verifyOtp);
+deliveryPartnerRouter.post("/login", authcontroller.login);
+// deliveryPartnerRouter.post("/onboarding", auth(["delivery_partner"]), controller.completeOnboarding);
 
 // S3 Presigned URL for National ID, Driving License, RC Doc & Profile Photo
 deliveryPartnerRouter.post(
@@ -57,4 +78,20 @@ deliveryPartnerRouter.post(
     })
 );
 
+
+
+
+
+const resendOtpUseCase = new ResendRegisterOtpUseCase(
+    keyValueRepo,
+    "pending:register:delivery_partner"
+);
+
+deliveryPartnerRouter.post(
+    "/resend-otp",
+    asyncHandlor(async (req: Request, res: Response) => {
+        const result = await resendOtpUseCase.execute(req.body.email);
+        sendSuccess(res, result, "OTP resent successfully");
+    })
+);
 export default deliveryPartnerRouter;

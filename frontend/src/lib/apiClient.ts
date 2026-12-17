@@ -40,7 +40,7 @@ let refreshPromise: Promise<void> | null = null;
 
 const refreshSession = (): Promise<void> => {
   if (!refreshPromise) {
-    const role = useAuthStore.getState().session?.role ?? "user";
+    const role = useAuthStore.getState().session?.role ?? 'user';
     const refreshUrl = `${roleConfigs[role].apiBasePath}/refresh-token`;
 
     refreshPromise = refreshClient
@@ -53,24 +53,35 @@ const refreshSession = (): Promise<void> => {
   return refreshPromise;
 };
 
-const AUTH_PATHS = ['/login', '/register', '/refresh', '/logout', '/otp'];
+const AUTH_PATHS = [
+  '/login',
+  '/register',
+  '/google',
+  '/refresh-token',
+  '/logout',
+  '/verify-otp',
+  '/resend-otp',
+  '/forgot-password',
+];
 
-const normalizeError = (error: AxiosError<any>): ApiError => ({
-  status: error.response?.status,
-  code: error.response?.data?.error?.code,
-  message:
-    error.response?.data?.error?.message ?? 
-    error.response?.data?.message ??
-    error.message,
-});
+const normalizeError = (error: AxiosError<any>): ApiError => {
+  const data = error.response?.data;
+  
 
-console.log("axios intercepture response:", apiClient.interceptors.response);
+  return {
+    status: error.response?.status,
+    code: data?.error?.code ?? data?.code,
+    message: data.message
+  };
+};
+
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response.data,
   async (error: AxiosError) => {
     const originalRequest = error.config as CustomAxiosRequestConfig | undefined;
     const status = error.response?.status;
     const isAuthEndpoint = AUTH_PATHS.some((p) => originalRequest?.url?.includes(p));
+
     if (!originalRequest || status !== 401 || originalRequest._retry || isAuthEndpoint) {
       return Promise.reject(normalizeError(error));
     }
@@ -85,7 +96,8 @@ apiClient.interceptors.response.use(
       if (refreshStatus === 401 || refreshStatus === 403) {
         onAuthFailure();
       }
-      return Promise.reject(normalizeError(refreshError as AxiosError));
+     
+      return Promise.reject(normalizeError(error));
     }
   }
 );

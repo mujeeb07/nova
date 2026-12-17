@@ -20,7 +20,8 @@ export function UserLoginPage() {
             <h2 className="text-xl font-bold text-slate-800 text-center mb-6">Sign In</h2>
             <LoginForm
                 config={config}
-                registerHref="/register"
+                registerHref="/user/register"
+                forgotPasswordHref="/user/forgot-password"
                 afterLogin={(data) => {
                     setSession(data, "user");
                     navigate(config.afterLoginRedirect);

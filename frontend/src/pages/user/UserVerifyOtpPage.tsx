@@ -12,7 +12,7 @@ export function UserVerifyOtpPage() {
     return (
         <AuthCard theme={config.theme} brandName={config.brandName} tagline={config.tagline}>
             <h2 className="text-xl font-bold text-slate-800 text-center mb-4">Verify your email</h2>
-            <OtpForm config={config} email={email} onSuccess={() => navigate("/user/login", { replace: true })} />
+            <OtpForm config={config} email={email} onSuccess={() => navigate("/user/home", { replace: true })} />
         </AuthCard>
     );
 }

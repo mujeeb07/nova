@@ -10,10 +10,11 @@ import {
     UserLogoutInputDTO
  } from "../../dtos/users/user.dto";
 import { IUseCase } from "../IUseCase";
+import type { OtpCooldownResult } from "../../use_cases/shared/auth/ForgotPasswordUseCase";
 
 
 // auth
-export type IUserRegisterUseCase = IUseCase<UserRegisterInputDTO, void>;
+export type IUserRegisterUseCase = IUseCase<UserRegisterInputDTO, OtpCooldownResult>;
 export type IUserVerifyOtpUseCase = IUseCase<UserVerifyOtpInputDTO, void>;
 export type IUserLoginUseCase = IUseCase<UserLoginInputDTO, UserLoginOutputDTO>;
 export type IUserLogoutUseCase = IUseCase<UserLogoutInputDTO, boolean>;

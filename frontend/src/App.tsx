@@ -53,9 +53,9 @@ function App() {
     <Routes>
       {/* ---------USER--------- */}
       <Route path="/user/login" element={<UserLoginPage />} />
-      <Route path="/user/forgot-password" element={<ForgotPasswordPage config={roleConfigs.user} routeBase="/forgot-password" />} />
-      <Route path="/user/forgot-password/verify" element={<ForgotPasswordVerifyPage config={roleConfigs.user} routeBase="/forgot-password" />} />
-      <Route path="/user/forgot-password/create" element={<ForgotPasswordCreatePage config={roleConfigs.user} routeBase="/forgot-password" loginPath="/login" />} />
+      <Route path="/user/forgot-password" element={<ForgotPasswordPage config={roleConfigs.user} routeBase="/user/forgot-password" />} />
+      <Route path="/user/forgot-password/verify" element={<ForgotPasswordVerifyPage config={roleConfigs.user} routeBase="/user/forgot-password" />} />
+      <Route path="/user/forgot-password/create" element={<ForgotPasswordCreatePage config={roleConfigs.user} routeBase="/user/forgot-password" loginPath="/user/login" />} />
       <Route path="/user/home" element={<UserHomePage />} />
       <Route path="/user/register" element={<UserRegisterPage />} />
       <Route path="/user/verify-otp" element={<UserVerifyOtpPage />} />

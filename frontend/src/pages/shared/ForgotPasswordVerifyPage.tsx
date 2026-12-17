@@ -5,18 +5,32 @@ import { useVerifyForgotOtp } from "../../features/auth/hooks/useVerifyForgotOtp
 import { AuthCard } from "../../features/auth/components/AuthCard";
 import { OtpInput } from "../../features/auth/components/OtpInput";
 
+import { useMutation } from "@tanstack/react-query";
+import { createAuthApi } from "../../features/auth/api/authApi";
+import { OtpResendTimer } from "../../features/auth/components/OtpResendTimer";
+
 export function ForgotPasswordVerifyPage({ config, routeBase }: { config: RoleConfig; routeBase: string }) {
     const [otp, setOtp] = useState("");
-    const [localError, setLocalError] = useState("")
+    const [localError, setLocalError] = useState("");
     const navigate = useNavigate();
-    const email = (useLocation().state as { email?: string } | null)?.email;
+    const email = (useLocation().state as { email?: string } | null)?.email ?? "";
+
     const { mutate, isPending, error } = useVerifyForgotOtp(config.apiBasePath);
+    
+    const authApi = createAuthApi(config.apiBasePath);
+
+    const { mutateAsync: resendForgotOtp, isPending: isResending } = useMutation({
+        mutationFn: () => authApi.forgotPassword({ email }),
+        onSuccess: () => setLocalError(""),
+        onError: (err: any) => setLocalError(err?.message ?? "Failed to resend OTP"),
+    });
 
     if (!email) return <Navigate to={routeBase} replace />;
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         if (otp.length !== 6) return;
+        setLocalError("");
 
         mutate({ email, otp }, {
             onSuccess: (res) => {
@@ -28,6 +42,14 @@ export function ForgotPasswordVerifyPage({ config, routeBase }: { config: RoleCo
                 navigate(`${routeBase}/create`, { state: { email, resetToken } });
             },
         });
+    };
+
+    const handleResend = async () => {
+        try {
+            return await resendForgotOtp();
+        } catch(error) {
+            console.log("Error:", error);
+        }
     };
 
     return (
@@ -48,6 +70,13 @@ export function ForgotPasswordVerifyPage({ config, routeBase }: { config: RoleCo
                 >
                     {isPending ? "Verifying..." : "Verify code"}
                 </button>
+
+                <OtpResendTimer
+                    storageKey={`otp_forgot_${config.role}_${email.toLowerCase().trim()}`}
+                    onResend={handleResend}
+                    isResending={isResending}
+                    accentColor={config.theme.primary}
+                />
             </form>
         </AuthCard>
     );
