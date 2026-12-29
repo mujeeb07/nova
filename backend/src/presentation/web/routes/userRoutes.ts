@@ -10,7 +10,6 @@ import { UserVerifyOtpUseCase } from "../../../application/use_cases/users/auth/
 
 import { ForgotPasswordController } from "../controllers/shared/ForgotPasswordController";
 import { ForgotPasswordUseCase } from "../../../application/use_cases/shared/auth/ForgotPasswordUseCase";
-import { sendOtpEmail } from "../../../infrastructure/integrations/otp_service";
 import { VerifyForgotPasswordOtpUseCase } from "../../../application/use_cases/shared/auth/VerifyForgotPasswordOtpUseCase";
 import { CreateNewPasswordUseCase } from "../../../application/use_cases/shared/auth/CreateNewPasswordUseCase";
 import { UserGoogleLoginUseCase } from "../../../application/use_cases/users/auth/UserGoogleLoginUseCase";
@@ -21,6 +20,9 @@ import { auth } from "../../middlewares/guards";
 import { sendSuccess } from "../../../utils/apiResponse";
 import { ResendRegisterOtpUseCase } from "../../../application/use_cases/shared/auth/ResendRegisterOtpUseCase";
 import { asyncHandlor } from "../../../utils/errors/asyncHandlor";
+import { validateBody } from "../../middlewares/validateRequest";
+import { userGoogleLoginSchema, userRegisterSchema } from "../../validators/user.schema";
+import { createNewPasswordSchema, emailLoginSchema, emailOnlySchema, verifyOtpSchema } from "../../validators/auth.schema";
 
 const userRouter = Router();
 
@@ -47,24 +49,22 @@ const userController = new AuthController(
 // forgot-password.
 const PREFIX = "forgot:user";
 const userForgotPasswordController = new ForgotPasswordController(
-    new ForgotPasswordUseCase(userRepository, keyValueRepository, sendOtpEmail, PREFIX),
+    new ForgotPasswordUseCase(userRepository, keyValueRepository, PREFIX),
     new VerifyForgotPasswordOtpUseCase(keyValueRepository, PREFIX),
     new CreateNewPasswordUseCase(userRepository, keyValueRepository, passwordService, PREFIX)
 );
 
-userRouter.post("/register", userController.register);
-userRouter.post("/verify-otp", userController.verify);
-userRouter.post("/login", userController.login);
-userRouter.post("/google", userController.googleLogin);
-
-userRouter.post("/forgot-password", userForgotPasswordController.sendOtp);
-userRouter.post("/forgot-password/verify", userForgotPasswordController.verifyOtp);
-userRouter.post("/forgot-password/create", userForgotPasswordController.createPassword);
-
-userRouter.post("/resend-otp", asyncHandlor(async (req: Request, res: Response) => {
+userRouter.post("/register", validateBody(userRegisterSchema), userController.register);
+userRouter.post("/verify-otp", validateBody(verifyOtpSchema), userController.verify);
+userRouter.post("/resend-otp", validateBody(emailOnlySchema), asyncHandlor(async (req: Request, res: Response) => {
         const result = await userResendRegisterOtpUseCase.execute(req.body.email);
         sendSuccess(res, result, "OTP resent successfully");
-}))
+}));
+userRouter.post("/login", validateBody(emailLoginSchema), userController.login);
+userRouter.post("/google", validateBody(userGoogleLoginSchema), userController.googleLogin);
+userRouter.post("/forgot-password", validateBody(emailOnlySchema), userForgotPasswordController.sendOtp);
+userRouter.post("/forgot-password/verify", validateBody(verifyOtpSchema), userForgotPasswordController.verifyOtp);
+userRouter.post("/forgot-password/create", validateBody(createNewPasswordSchema), userForgotPasswordController.createPassword);
 
 userRouter.get("/me", auth(["user"]), async (req: Request, res: Response) => {
     const user = await userRepository.findById(req.accountId!);

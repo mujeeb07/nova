@@ -3,7 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { useOtpCountdown } from "../hooks/useOtpCountdown";
 
 interface OtpResendTimerProps {
-    storageKey: string; // e.g., `otp_register_${role}_${email}` or `otp_forgot_${role}_${email}`
+    storageKey: string;
     onResend: () => Promise<{ resendAvailableAt?: string } | void>;
     isResending?: boolean;
     accentColor?: string;

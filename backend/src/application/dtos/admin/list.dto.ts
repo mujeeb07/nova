@@ -2,6 +2,7 @@ export interface ListQueryDTO {
     page: number; 
     limit: number; 
     search?: string; 
+    status?: string;
     verificationStatus?: string; 
     sort?: string; 
     order?: "asc" | "desc"
@@ -33,6 +34,20 @@ export interface UserRowDTO {
     phone: string | null; 
     isVerified: boolean; 
     status: "ACTIVE" | "BLOCKED";
+}
+
+export interface DeliveryPartnerRowDTO {
+    id: string;
+    applicationId: string;
+    name: string;
+    email: string;
+    phone: string;
+    vehicleType: string;
+    vehicleNumber: string;
+    rating: number;
+    totalDeliveries: number;
+    status: "pending" | "active" | "suspended";
+    verificationStatus: string;
 }
 
 export interface UpdateStatusDTO {

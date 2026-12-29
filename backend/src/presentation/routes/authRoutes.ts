@@ -144,7 +144,7 @@ authRouter.post("/refresh", asyncHandlor(async (req: Request, res: Response) => 
     sendSuccess(res, { accessToken, refreshToken }, "Token refreshed");
 }));
 
-// POST /api/v1/auth/logout (Single shared logout for User, Vendor, Delivery Partner, Admin, Super Admin!)
+// POST /api/v1/auth/logout (Single shared logout for User, Vendor, Delivery Partner, Admin!)
 authRouter.post("/logout", asyncHandlor(async (req: Request, res: Response) => {
     const incomingRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
 

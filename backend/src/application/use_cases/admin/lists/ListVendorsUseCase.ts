@@ -6,9 +6,14 @@ export class ListVendorsUseCase {
     constructor(private _vendorRepository: IVendorRepository) {}
 
     async execute(q: ListQueryDTO): Promise<PagedResultDTO<VendorRowDTO>> {
-        const filter: Record<string, any> = {};
-        if (q.verificationStatus){ 
-            filter.verificationStatus = q.verificationStatus
+        const filter: Record<string, any> = {
+            verificationStatus: q.verificationStatus ?? "verified",
+        };
+
+        if (q.status === "active") {
+            filter.status = true;
+        } else if (q.status === "blocked") {
+            filter.status = false;
         }
 
         if (q.search) {
@@ -24,7 +29,11 @@ export class ListVendorsUseCase {
         // console.log("Items data:", items);
         return {
             items: items.map((v) => ({
-                id: v.id, shopName: v.shopName, ownerName: v.ownerName, email: v.email, phone: v.phone,
+                id: v.id, 
+                shopName: v.shopName, 
+                ownerName: v.ownerName, 
+                email: v.email, 
+                phone: v.phone,
                 city: v.addresses[0]?.city ?? "-",
                 rating: v.ratingSummary.average,
                 status: v.status, 

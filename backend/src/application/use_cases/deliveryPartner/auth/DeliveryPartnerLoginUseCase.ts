@@ -21,10 +21,9 @@ export class DeliveryPartnerLoginUseCase {
     ) {}
 
     async execute(input: DeliveryPartnerLoginInputDTO): Promise<DeliveryPartnerAuthOutputDTO> {
-        const identifier = input.email.trim();
-        const partner = identifier.includes("@")
-            ? await this._partnerRepo.findByEmail(identifier)
-            : await this._partnerRepo.findByPhone(identifier);
+        const partner = input.email
+            ? await this._partnerRepo.findByEmail(input.email)
+            : await this._partnerRepo.findByPhone(input.phone!);
 
         if (!partner) throw new AppError("Invalid credentials", 401);
 

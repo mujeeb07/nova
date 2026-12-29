@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import apiClient from '../../../lib/apiClient';
 
-// 
 const ENTITY_CONFIG = {
   user:     { path: 'users',             queryKey: ['users'] },
   vendor:   { path: 'vendors',           queryKey: ['vendors'] },

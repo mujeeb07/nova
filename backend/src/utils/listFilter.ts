@@ -12,13 +12,14 @@ export function parseListQuery(query: Record<string, any>): ListQueryDTO {
         verificationStatus: typeof query.status === "string" && query.status.trim() ? query.status.trim() : undefined,
         sort: typeof query.sort === "string" && query.sort.trim() ? query.sort.trim() : undefined,
         order: query.order === "asc" ? "asc" : "desc",
+        status: typeof query.status === "string" && query.status ? query.status : undefined,
     };
 }
 
 
 
-const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function isValidEmail(email: string): boolean {
-    return EMAIL_RX.test(email);
-}
+// export function isValidEmail(email: string): boolean {
+//     return EMAIL_RX.test(email);
+// }

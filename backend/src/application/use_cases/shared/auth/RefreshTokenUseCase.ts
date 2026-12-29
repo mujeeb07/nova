@@ -1,4 +1,3 @@
-// src/application/use_cases/shared/auth/RefreshTokenUseCase.ts
 import type { ITokenService } from "../../../integrations/ITokenService";
 import type { ISessionStore } from "../../../interfaces/ISessionStore";
 import { AppError } from "../../../../utils/errors/AppError";

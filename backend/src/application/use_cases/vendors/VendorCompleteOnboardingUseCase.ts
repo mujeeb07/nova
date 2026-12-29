@@ -18,14 +18,14 @@ export class VendorCompleteOnboardingUseCase implements IVendorCompleteOnboardin
     ) {}
 
     async execute(input: VendorCompleteOnboardingInputDTO): Promise<VendorCompleteOnboardingOutputDTO> {
-        console.log("1. Finding vendor:", input.vendorId);
+        // console.log("1. Finding vendor:", input.vendorId);
         const vendor = await this._vendorRepository.findById(input.vendorId);
         if (!vendor) throw new AppError("Vendor not found", 404);
         if (vendor.verificationStatus === "verified") throw new AppError("Vendor is already verified", 409);
         if (vendor.verificationStatus === "under_review") throw new AppError("Your application is already under review", 409);
         
         // bank payout details.
-        console.log("2. Upserting payout details...");
+        // console.log("2. Upserting payout details...");
         await this._payoutRepository.upsert(
             input.vendorId,
             input.bankDetails,
@@ -33,7 +33,7 @@ export class VendorCompleteOnboardingUseCase implements IVendorCompleteOnboardin
         );
 
         // create vendor services.
-        console.log("3. Creating services...", input.services?.length);
+        // console.log("3. Creating services...", input.services?.length);
         await this._serviceRepository.deleteByVendorId(input.vendorId);
         const createdServices = await this._serviceRepository.createMany(
             (input.services ?? []).map((s) => ({
@@ -48,7 +48,7 @@ export class VendorCompleteOnboardingUseCase implements IVendorCompleteOnboardin
         );
         const serviceIds = createdServices.map((s) => s.id);
 
-        console.log("4. Updating vendor document...");
+        // console.log("4. Updating vendor document...");
         const updated = await this._vendorRepository.update(input.vendorId, {
             shopName: input.shopName,
             businessType: input.businessType,
@@ -69,7 +69,7 @@ export class VendorCompleteOnboardingUseCase implements IVendorCompleteOnboardin
         });
         if (!updated) throw new AppError("Vendor not found", 404);
 
-        console.log("5. Onboarding complete!");
+        // console.log("5. Onboarding complete!");
         return {
             vendorId: input.vendorId,
             shopName: updated.shopName,

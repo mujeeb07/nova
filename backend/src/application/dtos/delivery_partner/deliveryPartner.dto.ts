@@ -22,7 +22,8 @@ export interface DeliveryPartnerVerifyOtpInputDTO {
 }
 
 export interface DeliveryPartnerLoginInputDTO {
-    email: string; // Can be email or phone
+    email?: string;
+    phone?: string;
     password: string;
 }
 

@@ -11,7 +11,6 @@ export class RefreshTokenController {
 
       const tokens = await this._refreshTokenUseCase.execute(incomingToken);
 
-      // Update HttpOnly cookie if you use cookies for refresh tokens
       res.cookie("refreshToken", tokens.refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",

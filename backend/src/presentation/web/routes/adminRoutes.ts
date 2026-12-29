@@ -7,12 +7,13 @@ import { TokenService } from "../../../infrastructure/integrations/TokenService"
 import { ForgotPasswordController } from "../controllers/shared/ForgotPasswordController";
 import { ForgotPasswordUseCase } from "../../../application/use_cases/shared/auth/ForgotPasswordUseCase";
 import { KeyValueRepository } from "../../../infrastructure/repository/redis/KeyValueRepository";
-import { sendOtpEmail } from "../../../infrastructure/integrations/otp_service";
 import { VerifyForgotPasswordOtpUseCase } from "../../../application/use_cases/shared/auth/VerifyForgotPasswordOtpUseCase";
 import { CreateNewPasswordUseCase } from "../../../application/use_cases/shared/auth/CreateNewPasswordUseCase";
 import { sendSuccess } from "../../../utils/apiResponse";
 import { auth } from "../../middlewares/guards";
 import { RedisSessionStore } from "../../../infrastructure/integrations/RedisSessionStore";
+import { validateBody } from "../../middlewares/validateRequest";
+import { createNewPasswordSchema, emailLoginSchema, emailOnlySchema, verifyOtpSchema } from "../../validators/auth.schema";
 
 const adminRouter = Router();
 const adminRepository = new AdminRepository();
@@ -27,12 +28,12 @@ const adminController = new AuthController(loginAdminUseCase);
 // forgot-password
 const PREFIX = "forgot:admin";
 const adminForgotPasswordController = new ForgotPasswordController(
-    new ForgotPasswordUseCase(adminRepository, keyValueRepository, sendOtpEmail, PREFIX),
+    new ForgotPasswordUseCase(adminRepository, keyValueRepository, PREFIX),
     new VerifyForgotPasswordOtpUseCase(keyValueRepository, PREFIX),
     new CreateNewPasswordUseCase(adminRepository, keyValueRepository, passworService, PREFIX)
 );
 
-adminRouter.post("/login", adminController.login);
+adminRouter.post("/login", validateBody(emailLoginSchema), adminController.login);
 
 adminRouter.get("/me", auth(["admin"]), async (req: Request, res: Response) => {
     const admin = await adminRepository.findById(req.accountId!);
@@ -53,8 +54,8 @@ adminRouter.get("/me", auth(["admin"]), async (req: Request, res: Response) => {
     }, "OK");
 });
  
-adminRouter.post("/forgot-password", adminForgotPasswordController.sendOtp);
-adminRouter.post("/forgot-password/verify", adminForgotPasswordController.verifyOtp);
-adminRouter.post("/forgot-password/create", adminForgotPasswordController.createPassword);
+adminRouter.post("/forgot-password", validateBody(emailOnlySchema), adminForgotPasswordController.sendOtp);
+adminRouter.post("/forgot-password/verify", validateBody(verifyOtpSchema), adminForgotPasswordController.verifyOtp);
+adminRouter.post("/forgot-password/create", validateBody(createNewPasswordSchema), adminForgotPasswordController.createPassword);
 
 export { adminRouter };

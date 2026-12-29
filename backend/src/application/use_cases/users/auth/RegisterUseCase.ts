@@ -18,10 +18,6 @@ export class UserRegisterUseCase implements IUserRegisterUseCase {
     ) {};
 
     async execute({ name, email, password }: UserRegisterInputDTO ): Promise<OtpCooldownResult> {
-        if(!name) throw new AppError("Name is required", 400);
-        if(!email) throw new AppError("Email is required", 400);
-        if(!password) throw new AppError("Password is required", 400);
-
         const normalizedEmail = email.toLowerCase().trim();
         const cooldownKey = `otp:register:user:cooldown:${normalizedEmail}`;
 

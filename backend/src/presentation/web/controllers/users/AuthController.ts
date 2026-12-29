@@ -8,14 +8,6 @@ import { COOKIE_CONFIG } from "../../../../config/cookie_config";
 import { asyncHandlor } from "../../../../utils/errors/asyncHandlor";
 import { sendSuccess } from "../../../../utils/apiResponse";
 import { UserGoogleLoginUseCase } from "../../../../application/use_cases/users/auth/UserGoogleLoginUseCase";
-import { AppError } from "../../../../utils/errors/AppError";
-
-const cookieBase = {
-    httpOnly: COOKIE_CONFIG.HTTP_ONLY,
-    secure: COOKIE_CONFIG.SECURE,
-    sameSite: COOKIE_CONFIG.SAME_SITE,
-    path: COOKIE_CONFIG.PATH,
-};
 
 
 export class AuthController {
@@ -29,9 +21,6 @@ export class AuthController {
     // REGISTER
     register = asyncHandlor(async (req: Request, res: Response) => {
         const { name, email, password } = req.body;
-        if(!name || !email || !password) {
-            throw new AppError("All fields are required.", 400)
-        }
         const result = await this._registerUseCase.execute({ name, email, password });
         sendSuccess(res, result, "An otp has been send to the email")
     })
@@ -46,9 +35,6 @@ export class AuthController {
     // LOGIN
     login = asyncHandlor(async (req: Request, res: Response): Promise<void> => {
         const { email, password } = req.body;
-
-        if(!email || !password)  throw new AppError("Email and Password is required", 400);
-
         const result = await this._loginUseCase.execute({ email, password });
 
         res
@@ -72,9 +58,8 @@ export class AuthController {
     // GOOGLE LOGIN.
     googleLogin = asyncHandlor(async (req: Request, res: Response) => {
         const { googleAccessToken } = req.body;
-        if (!googleAccessToken) throw new AppError("Google token is required", 400);
-
         const result = await this._googleLoginUseCase.execute(googleAccessToken);
+
         res.cookie("accessToken", result.accessToken, {
             httpOnly: COOKIE_CONFIG.HTTP_ONLY,
             secure: COOKIE_CONFIG.SECURE,

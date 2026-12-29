@@ -36,12 +36,6 @@ export class DeliveryPartnerRegisterUseCase {
     }
 
     async execute({firstName, lastName, dob, email, phone, password, countryCode }: DeliveryPartnerRegisterInputDTO): Promise<OtpCooldownResult> {
-        if(!firstName) throw new AppError("First name is required", 400);
-        if(!lastName) throw new AppError("Last name is required", 400);
-        if(!dob) throw new AppError("DOB is required", 400);
-        if(!email) throw new AppError("Email is required", 400);
-        if(!phone) throw new AppError("Phone number is required", 400);
-        if(!password) throw new AppError("Password is required", 400);
 
         const validDob = this.validateAge18Plus(dob);
 

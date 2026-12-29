@@ -7,6 +7,7 @@ import {
     IDeliveryPartnerDocument
 } from "./model/deliveryPartnerModel";
 import { AppError } from "../../../utils/errors/AppError";
+import { IPasswordResettable } from "../../../domain/repositories/shared/IPasswordResettable";
 
 const toDeliveryPartnerDomain = (doc: IDeliveryPartnerDocument): IDeliveryPartner => ({
     id: doc._id.toString(),
@@ -36,8 +37,8 @@ const toDeliveryPartnerDomain = (doc: IDeliveryPartnerDocument): IDeliveryPartne
 
 export class DeliveryPartnerRepository
     extends BaseRepository<IDeliveryPartner, IDeliveryPartnerDocument>
-    implements IDeliveryPartnerRepository
-{
+    implements IDeliveryPartnerRepository, IPasswordResettable {
+
     constructor() {
         super(DeliveryPartnerModel, toDeliveryPartnerDomain);
     }
@@ -68,5 +69,19 @@ export class DeliveryPartnerRepository
         );
         if (!doc) throw new AppError("Delivery partner not found", 404);
         return this.mapper(doc);
+    }
+
+    // forgot password.
+    async findAccountByEmail(email: string): Promise<string | null> {
+        const doc = await DeliveryPartnerModel.findOne({ email: email.toLowerCase().trim() }).select("_id");
+        return doc ? doc._id.toString() : null
+    }
+
+    // set new password
+    async updatePasswordHash(accountId: string, passwordHash: string): Promise<void> {
+        const doc = await DeliveryPartnerModel.updateOne({ _id: accountId }, { $set: { passwordHash } });
+        if (doc.matchedCount === 0) {
+            throw new AppError("Account not found while updating password", 404);
+        }
     }
 }

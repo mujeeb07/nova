@@ -36,6 +36,8 @@ import { DeliveryLoginPage } from './pages/delivery/DeliveryLoginPage';
 import { DeliveryRegisterPage } from './pages/delivery/DeliveryRegisterPage';
 import { DeliveryVerifyOtpPage } from './pages/delivery/DeliveryVerifyOtpPage';
 import DeliveryLandingPage from './pages/delivery/DeliveryLandingPage';
+import VerificationQueuePage from './pages/admin/VerificationQueuePage';
+import DeliveryPartnersPage from './pages/admin/DeliveryPartnersPage';
 
 function App() {
   useSessionBootstrap();
@@ -84,11 +86,16 @@ function App() {
               (n) => 
               n.path !== "/admin/vendors" &&
               n.path !== "/admin/users" &&
-              n.path !== "/admin/admins"
+              n.path !== "/admin/admins" &&
+              n.path !== "/admin/verification" &&
+              n.path !== "/admin/delivery-partners"
             )
             .map((n) => <Route key={n.path} path={n.path} element={<PlaceholderPage />} />)}
             <Route path="/admin/vendors" element={<VendorsPage/>}/>
             <Route path="/admin/users" element={<UsersPage/>}/>
+            <Route path="/admin/verification" element={<VerificationQueuePage/>}/>
+            <Route path="/admin/vendors" element={<VendorsPage />} />
+            <Route path="/admin/delivery-partners" element={<DeliveryPartnersPage />} />
         </Route>
       </Route>
 

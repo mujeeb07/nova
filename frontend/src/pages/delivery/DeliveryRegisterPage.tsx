@@ -6,13 +6,8 @@ import { PasswordField } from "../../features/auth/components/PasswordField";
 import { BrandLogo } from "../../features/auth/components/BrandLogo";
 import { useRegister } from "../../features/auth/hooks/useRegister";
 import { roleConfigs } from "../../config/roleConfig";
-import {
-    validateRequired,
-    validateEmail,
-    validatePassword,
-    validateConfirmPassword,
-    validatePhone,
-} from "../../features/auth/validations/common.rules";
+import { deliveryRegisterSchema } from "../../features/auth/validations/auth.schema";
+import { validateWithZod } from "../../utils/zodFormHelper";
 
 type FormState = {
     firstName: string;
@@ -30,22 +25,6 @@ const getMaxDobFor18Plus = (): string => {
     const d = new Date();
     d.setFullYear(d.getFullYear() - 18);
     return d.toISOString().split("T")[0];
-};
-
-const validateDob18Plus = (dobValue: string): string => {
-    if (!dobValue) return "Date of birth is required";
-    const dob = new Date(dobValue);
-    if (Number.isNaN(dob.getTime())) return "Please enter a valid date of birth";
-
-    const today = new Date();
-    let age = today.getFullYear() - dob.getFullYear();
-    const m = today.getMonth() - dob.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
-        age--;
-    }
-
-    if (age < 18) return "You must be at least 18 years old to register";
-    return "";
 };
 
 export function DeliveryRegisterPage() {
@@ -73,38 +52,30 @@ export function DeliveryRegisterPage() {
         }
     };
 
-    const validateForm = (): boolean => {
-        const nextErrors: FormErrors = {
-            firstName: validateRequired(form.firstName, "First name"),
-            lastName: validateRequired(form.lastName, "Last name"),
-            dob: validateDob18Plus(form.dob),
-            email: validateEmail(form.email),
-            phone: validatePhone(form.phone),
-            password: validatePassword(form.password),
-            confirmPassword: validateConfirmPassword(form.password, form.confirmPassword),
-        };
-
-        setErrors(nextErrors);
-        return !Object.values(nextErrors).some(Boolean);
-    };
-
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!agreed || !validateForm()) return;
+        if (!agreed) return;
+
+        const result = validateWithZod(deliveryRegisterSchema, form);
+        if (!result.success) {
+            setErrors(result.errors);
+            return;
+        }
+        setErrors({});
 
         register(
             {
-                firstName: form.firstName.trim(),
-                lastName: form.lastName.trim(),
-                dob: form.dob,
-                email: form.email.trim(),
-                phone: form.phone.trim(),
-                password: form.password,
+                firstName: result.data.firstName,
+                lastName: result.data.lastName,
+                dob: result.data.dob,
+                email: result.data.email.toLowerCase(),
+                phone: result.data.phone,
+                password: result.data.password,
             },
             {
                 onSuccess: () =>
                     navigate("/delivery/verify-otp", {
-                        state: { email: form.email.trim() },
+                        state: { email: result.data.email },
                     }),
             }
         );
@@ -128,7 +99,7 @@ export function DeliveryRegisterPage() {
                     Deliver freshness on your own schedule. Applicants must be 18 or older.
                 </p>
 
-                <form onSubmit={submit} className="space-y-4">
+                <form onSubmit={submit} noValidate className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <IconInput

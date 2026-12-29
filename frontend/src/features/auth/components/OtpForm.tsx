@@ -5,6 +5,8 @@ import type { RoleConfig } from "../../../config/roleConfig";
 import { useMutation } from "@tanstack/react-query";
 import { createAuthApi } from "../api/authApi";
 import { OtpResendTimer } from "./OtpResendTimer";
+import { otpVerifySchema } from "../validations/auth.schema";
+import { validateWithZod } from "../../../utils/zodFormHelper";
 
 interface OtpFormProps {
     config: RoleConfig;
@@ -14,7 +16,7 @@ interface OtpFormProps {
 
 export function OtpForm({ config, email, onSuccess }: OtpFormProps) {
     const [otp, setOtp] = useState("");
-    const [resendError, setResendError] = useState("");
+    const [localError, setLocalError] = useState("");
 
     const authApi = createAuthApi(config.apiBasePath);
     const storageKey = `otp_register_${config.role}_${email.toLowerCase().trim()}`;
@@ -22,15 +24,22 @@ export function OtpForm({ config, email, onSuccess }: OtpFormProps) {
     const { mutate: verifyOtp, isPending, error } = useVerifyOtp(config.apiBasePath);
     const { mutateAsync: resendOtp, isPending: isResending } = useMutation({
         mutationFn: () => authApi.resendOtp({ email }),
-        onSuccess: () => setResendError(""),
-        onError: (err: any) => setResendError(err?.message ?? "Failed to resend OTP"),
+        onSuccess: () => setLocalError(""),
+        onError: (err: any) => setLocalError(err?.message ?? "Failed to resend OTP"),
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        setResendError("");
+        setLocalError("");
+
+        const result = validateWithZod(otpVerifySchema, { otp });
+        if (!result.success) {
+            setLocalError(result.errors.otp ?? "Enter the 6-digit verification code");
+            return;
+        }
+
         verifyOtp(
-            { email, otp },
+            { email, otp: result.data.otp },
             {
                 onSuccess: (data) => {
                     sessionStorage.removeItem(storageKey);
@@ -43,21 +52,27 @@ export function OtpForm({ config, email, onSuccess }: OtpFormProps) {
     const handleResend = async () => {
         try {
             return await resendOtp();
-        } catch(err) {
+        } catch {
             // Handled via onError above
-            console.log(err)
         }
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <p className="text-sm text-slate-500 text-center">
                 We sent a code to <span className="font-semibold text-slate-700">{email}</span>
             </p>
 
-            <OtpInput value={otp} onChange={setOtp} ringColor={config.theme.ring} />
+            <OtpInput
+                value={otp}
+                onChange={(val) => {
+                    setOtp(val);
+                    if (localError) setLocalError("");
+                }}
+                ringColor={config.theme.ring}
+            />
 
-            {resendError && <p className="text-xs text-red-600 text-center">{resendError}</p>}
+            {localError && <p className="text-xs text-red-600 text-center">{localError}</p>}
             {error && <p className="text-xs text-red-600 text-center">{(error as Error).message}</p>}
 
             <button

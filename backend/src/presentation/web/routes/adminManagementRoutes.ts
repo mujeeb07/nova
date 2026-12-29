@@ -5,18 +5,22 @@ import { VendorRepository } from "../../../infrastructure/repository/vendors/Ven
 import { ListUsersUseCase } from "../../../application/use_cases/admin/lists/ListUsersUseCase";
 import { UserRepository } from "../../../infrastructure/repository/users/UserRepository";
 import { auth } from "../../middlewares/guards";
-// import rateLimit from "express-rate-limit";
-// import { invitationController } from "./adminInvitationRoutes";
 import { UpdateUserStatusUseCase } from "../../../application/use_cases/admin/lists/UpdateUserStatusUseCase";
 import { UpdateVendorStatusUseCase } from "../../../application/use_cases/admin/lists/UpdateVendorStatusUseCase";
+import { ListDeliveryPartnersUseCase } from "../../../application/use_cases/admin/lists/ListDeliveryPartnersUseCase";
+import { DeliveryPartnerRepository } from "../../../infrastructure/repository/deliveryPartner/DeliveryPartnerRepository";
+import { UpdateDeliveryPartnerStatusUseCase } from "../../../application/use_cases/admin/lists/UpdateDeliveryPartnerStatusUseCase";
 
 const router = Router();
 
 const controller = new AdminListController(
-    new ListVendorsUseCase(new VendorRepository()),
     new ListUsersUseCase(new UserRepository()),
     new UpdateUserStatusUseCase(new UserRepository()),
+    new ListVendorsUseCase(new VendorRepository()),
     new UpdateVendorStatusUseCase(new VendorRepository()),
+    new ListDeliveryPartnersUseCase(new DeliveryPartnerRepository()),
+    new UpdateDeliveryPartnerStatusUseCase(new DeliveryPartnerRepository())
+
 );
 
 router.get("/vendors", auth(["admin"]), controller.vendors);
@@ -25,9 +29,7 @@ router.patch("/vendors/:vendorId/status", auth(["admin"]), controller.updateVend
 router.get("/users", auth(["admin"]), controller.users);
 router.patch("/users/:userId/status", auth(["admin"]), controller.updateUserStatus);
 
-// const inviteLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
-// router.post("/admins/invite", auth, inviteLimiter, invitationController.invite);
-// router.get("/admins/verify", auth, invitationController.validate);
-// router.post("admins/accept", auth, invitationController.accept);
+router.get("/delivery-partners", auth(["admin"]), controller.delvieryPartners);
+router.patch("/delivery-partners/:partnerId/status", auth(["admin"]), controller.updateDeliveryPartnerStatus);
 
 export { router as adminManagementRouter }

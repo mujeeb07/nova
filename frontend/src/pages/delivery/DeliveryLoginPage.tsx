@@ -3,7 +3,7 @@ import { roleConfigs } from "../../config/roleConfig";
 import { useAuthStore } from "../../store/authStore";
 import { SplitAuthLayout } from "../../features/auth/components/SplitAuthLayout";
 import { LoginForm } from "../../features/auth/components/LoginForm";
-import { LOGIN_BANNER, HERO_IMG } from "./deliveryImgs";
+import { LOGIN_BANNER } from "./deliveryImgs";
 import { BrandLogo } from "../../features/auth/components/BrandLogo";
 
 export function DeliveryLoginPage() {

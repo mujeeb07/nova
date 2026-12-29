@@ -20,12 +20,6 @@ export class VendorRegisterUseCase implements IVendorRegisterUseCase {
 
     async execute(input: VendorRegisterInputDTO): Promise<OtpCooldownResult> {
         const { email, ownerName, password, phone, shopName } = input;
-        if(!password) throw new AppError("Password is required", 400);
-        if(!shopName) throw new AppError("Shop name is required", 400);
-        if(!phone) throw new AppError("Phone is required", 400);
-        if(!ownerName) throw new AppError("Owner name is required", 400);
-        if(!email) throw new AppError("Email is required", 400);
-
         const normalizedEmail = email.toLowerCase().trim();
         const cooldownKey = `otp:register:vendor:cooldown:${normalizedEmail}`;
 
@@ -41,7 +35,7 @@ export class VendorRegisterUseCase implements IVendorRegisterUseCase {
         const otp = generateOtp();
         const TTL_SECONDS = Math.floor(OTP_CONFIG.EXPIRY_MS / 1000);
         const pendingVendorData = { email, ownerName, password: hashed, phone, shopName };
-        const otpExpiresAt = new Date(Date.now() + OTP_CONFIG.EXPIRY_MS);
+        // const otpExpiresAt = new Date(Date.now() + OTP_CONFIG.EXPIRY_MS);
 
         // saving to redis
         await this._keyValueService.set(

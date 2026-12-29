@@ -7,7 +7,6 @@ import { VendorCredentialsRepository } from "../../../infrastructure/repository/
 import { PasswordService } from "../../../infrastructure/integrations/password_services";
 import { KeyValueRepository } from "../../../infrastructure/repository/redis/KeyValueRepository";
 import { TokenService } from "../../../infrastructure/integrations/TokenService";
-import { sendOtpEmail } from "../../../infrastructure/integrations/otp_service";
 
 import { VendorLoginUseCase } from "../../../application/use_cases/vendors/auth/VendorLoginUseCase";
 import { VendorRegisterUseCase } from "../../../application/use_cases/vendors/auth/VendorRegisterUseCase";
@@ -27,6 +26,9 @@ import { S3StorageService } from "../../../infrastructure/integrations/S3Storage
 import { asyncHandlor } from "../../../utils/errors/asyncHandlor";
 import { AppError } from "../../../utils/errors/AppError";
 import { ResendRegisterOtpUseCase } from "../../../application/use_cases/shared/auth/ResendRegisterOtpUseCase";
+import { vendorOnboardingSchema, vendorRegisterSchema } from "../../validators/vendor.schema";
+import { validateBody } from "../../middlewares/validateRequest";
+import { createNewPasswordSchema, emailLoginSchema, emailOnlySchema, verifyOtpSchema } from "../../validators/auth.schema";
 
 const vendorRouter = Router();
 
@@ -72,7 +74,7 @@ const verifyOtpUseCase = new VendorVerifyOtpUseCase(
 // forgot-password.
 const PREFIX = "forgot:vendor";
 const vendorForgotPasswordController = new ForgotPasswordController(
-    new ForgotPasswordUseCase(vendorCredentialsRepository, keyValueService, sendOtpEmail, PREFIX),
+    new ForgotPasswordUseCase(vendorCredentialsRepository, keyValueService, PREFIX),
     new VerifyForgotPasswordOtpUseCase(keyValueService, PREFIX),
     new CreateNewPasswordUseCase(vendorCredentialsRepository, keyValueService, passwordService, PREFIX)
 );
@@ -93,21 +95,21 @@ const authController = new AuthController(loginUseCase, registerUseCase, verifyO
 const vendorOnboardingController = new VendorOnboardingController(completeOnboardingUseCase);
 
 // auth routes.
-vendorRouter.post("/register", authController.register);
-vendorRouter.post("/verify-otp", authController.verifyOtp);
-vendorRouter.post("/login", authController.login);
-
-vendorRouter.post("/forgot-password", vendorForgotPasswordController.sendOtp);
-vendorRouter.post("/forgot-password/verify", vendorForgotPasswordController.verifyOtp);
-vendorRouter.post("/forgot-password/create", vendorForgotPasswordController.createPassword);
-
-vendorRouter.post("/resend-otp", asyncHandlor(async (req:Request, res: Response) => {
+vendorRouter.post("/register", validateBody(vendorRegisterSchema), authController.register);
+vendorRouter.post("/verify-otp", validateBody(verifyOtpSchema), authController.verifyOtp);
+vendorRouter.post("/resend-otp", validateBody(emailOnlySchema), asyncHandlor(async (req:Request, res: Response) => {
     const result = await vendorResendRegisterOtpUseCase.execute(req.body.email);
     sendSuccess(res, result, "OTP resend successfully")
-}))
+}));
+vendorRouter.post("/login", validateBody(emailLoginSchema), authController.login);
+
+vendorRouter.post("/forgot-password", validateBody(emailOnlySchema), vendorForgotPasswordController.sendOtp);
+vendorRouter.post("/forgot-password/verify", validateBody(verifyOtpSchema), vendorForgotPasswordController.verifyOtp);
+vendorRouter.post("/forgot-password/create", validateBody(createNewPasswordSchema), vendorForgotPasswordController.createPassword);
+
 
 // onboarding route (protected).
-vendorRouter.post("/onboarding", auth(["vendor"]), vendorOnboardingController.complete);
+vendorRouter.post("/onboarding", auth(["vendor"]), validateBody(vendorOnboardingSchema), vendorOnboardingController.complete);
 
 vendorRouter.post("/upload-url", auth(['vendor']), asyncHandlor(async (req: Request, res: Response) => {
     const { fileName, contentType, folder = "vendors/onboarding" } = req.body;

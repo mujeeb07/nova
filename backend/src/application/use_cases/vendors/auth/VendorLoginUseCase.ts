@@ -21,8 +21,6 @@ export class VendorLoginUseCase implements IVendorLoginUseCase {
     async execute(input: VendorLoginInputDTO): Promise<VendorLoginOutputDTO> {
         const { email, password } = input;
 
-        if(!email || !password) throw new AppError("Mail and Password are required", 400)
-
         const vendor = await this._vendorRepository.findByEmail(email);
         if(!vendor) throw new AppError("Invalid email or password", 401);
 

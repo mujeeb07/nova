@@ -5,21 +5,17 @@ import { OTP_CONFIG } from "../../../../config/otp_config";
 import { queueEmail } from "../../../../infrastructure/queues/emailQueue";
 import { AppError } from "../../../../utils/errors/AppError";
 
-
-
 export interface OtpCooldownResult {
     resendAvailableAt: string;
     cooldownSeconds: number;
     expiresInSeconds: number;
 }
 
-
 export class ForgotPasswordUseCase {
     private readonly COOLDOWN_SECONDS = 60;
     constructor(
         private _resettableRepository: IPasswordResettable,
         private _keyValueService: IKeyValueRepository,
-        private _sendOtpEmail: (email: string, otp: string) => Promise<void>,
         private _cacheKeyPrefix: string
     ){};
 
@@ -52,7 +48,7 @@ export class ForgotPasswordUseCase {
 
         const otp = generateOtp();
         await this._keyValueService.set(`${this._cacheKeyPrefix}:otp:${email}`, otp, ttl);
-        console.log("queuing...")
+        console.log("resend otp mail queuing...");
         await queueEmail({ email, otp });
 
         return {

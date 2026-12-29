@@ -7,7 +7,6 @@ import {
 import { COOKIE_CONFIG } from "../../../../config/cookie_config";
 import { asyncHandlor } from "../../../../utils/errors/asyncHandlor";
 import { sendSuccess } from "../../../../utils/apiResponse";
-import { AppError } from "../../../../utils/errors/AppError";
 
 export class AuthController {
     constructor(
@@ -19,8 +18,6 @@ export class AuthController {
     // login.
     login = asyncHandlor(async (req: Request, res: Response) => {
         const { email, password } = req.body;
-        if(!email || !password) throw new AppError("Both email and password are required", 400);
-
         const result = await this._loginUseCase.execute({ email, password });
         res.cookie("accessToken", result.accessToken, {
             httpOnly: COOKIE_CONFIG.HTTP_ONLY,
@@ -41,10 +38,6 @@ export class AuthController {
     // register.
     register =asyncHandlor(async(req: Request, res: Response) => {
         const { email, password, shopName, ownerName, phone } = req.body;
-        if( !email || !password || !shopName || !ownerName || !phone ) {
-            throw new AppError("All fields are required", 400);
-        }
-
         const result = await this._registerUseCase.execute({ email, password, shopName, ownerName, phone });
         sendSuccess(res, result, "An otp has been send to the email");
     });
